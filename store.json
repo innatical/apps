@@ -1,0 +1,99 @@
+{
+  "apps": [
+    {
+      "id": "home-assistant",
+      "name": "Home Assistant",
+      "tagline": "Run your smart home",
+      "description": "Control lights, thermostats, locks and thousands of other devices from one place, with automations that run at home without the cloud.",
+      "category": "Smart home",
+      "website": "https://www.home-assistant.io",
+      "icon": "icon.svg",
+      "image": "homeassistant/home-assistant",
+      "home_network": true,
+      "web_port": 8123
+    },
+    {
+      "id": "homebridge",
+      "name": "Homebridge",
+      "tagline": "Bring any device to Apple Home",
+      "description": "Add devices that don't support HomeKit to the Home app on your iPhone, iPad and Mac, using plugins for thousands of brands.",
+      "category": "Smart home",
+      "website": "https://homebridge.io",
+      "icon": "icon.svg",
+      "image": "homebridge/homebridge",
+      "home_network": true,
+      "web_port": 8581
+    },
+    {
+      "id": "uptime-kuma",
+      "name": "Uptime Kuma",
+      "tagline": "Know when your sites go down",
+      "description": "Watch websites and services, see their history, and get a message the moment something stops answering.",
+      "category": "Tools",
+      "website": "https://uptime.kuma.pet",
+      "icon": "icon.svg",
+      "image": "louislam/uptime-kuma"
+    },
+    {
+      "id": "vaultwarden",
+      "name": "Vaultwarden",
+      "tagline": "Your own password manager",
+      "description": "Keep passwords, cards and notes in a vault on your server. Works with the Bitwarden apps and browser extensions.",
+      "category": "Security",
+      "website": "https://github.com/dani-garcia/vaultwarden",
+      "icon": "icon.svg",
+      "image": "vaultwarden/server",
+      "settings": [
+        {
+          "id": "SIGNUPS_ALLOWED",
+          "name": "Let people create accounts",
+          "description": "Turn this off once everyone who should have an account has one, so no one else can sign up.",
+          "kind": "switch",
+          "default": "true"
+        }
+      ]
+    },
+    {
+      "id": "freshrss",
+      "name": "FreshRSS",
+      "tagline": "Read the sites you follow",
+      "description": "Follow blogs and news sites in one place, without ads or tracking, and read on any device.",
+      "category": "Reading",
+      "website": "https://freshrss.org",
+      "icon": "icon.svg",
+      "image": "freshrss/freshrss",
+      "settings": [
+        {
+          "id": "CRON_MIN",
+          "name": "Check for new articles",
+          "kind": "choice",
+          "default": "3,33",
+          "choices": [
+            {
+              "value": "*/15",
+              "label": "Every 15 minutes"
+            },
+            {
+              "value": "3,33",
+              "label": "Every 30 minutes"
+            },
+            {
+              "value": "3",
+              "label": "Every hour"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memos",
+      "name": "Memos",
+      "tagline": "Quick notes, kept private",
+      "description": "Jot down thoughts, links and to-dos in a simple timeline that only you can see.",
+      "category": "Notes",
+      "website": "https://usememos.com",
+      "icon": "icon.png",
+      "image": "neosmemo/memos"
+    }
+  ]
+}

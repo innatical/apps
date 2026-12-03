@@ -1,0 +1,16 @@
+services:
+  freshrss:
+    image: freshrss/freshrss:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:80"
+    environment:
+      TZ: "{{timezone}}"
+      CRON_MIN: "{{setting:CRON_MIN}}"
+    volumes:
+      - data:/var/www/FreshRSS/data
+      - extensions:/var/www/FreshRSS/extensions
+
+volumes:
+  data:
+  extensions:

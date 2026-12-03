@@ -1,0 +1,12 @@
+services:
+  homebridge:
+    image: homebridge/homebridge:{{version}}
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: "{{timezone}}"
+    volumes:
+      - data:/homebridge
+
+volumes:
+  data:

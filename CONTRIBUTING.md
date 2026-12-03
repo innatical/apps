@@ -1,0 +1,14 @@
+# Adding an app
+
+1. Add a folder `apps/<id>` with `compose.yaml` and an icon. See the README for the format.
+2. Add the app to `store.json`.
+3. Run `python3 scripts/check.py`. It needs Docker.
+4. Open a pull request. The same check runs on it, and someone reviews every change before it's merged.
+
+An app should:
+
+- Have a web page, published on `{{port}}`.
+- Publish versions on Docker Hub with tags like `1.2.3`, and use `{{version}}` as the tag of its image.
+- Pin any other images as `name:version@sha256:digest`, using releases that are at least a week old.
+- Keep its data in named volumes, never folders from the server.
+- Not use privileged mode, extra capabilities, devices, env files, configs or secrets, or host networking unless it sets `home_network`.

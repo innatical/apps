@@ -1,0 +1,14 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:80"
+    environment:
+      TZ: "{{timezone}}"
+      SIGNUPS_ALLOWED: "{{setting:SIGNUPS_ALLOWED}}"
+    volumes:
+      - data:/data
+
+volumes:
+  data:

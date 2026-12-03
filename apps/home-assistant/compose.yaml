@@ -1,0 +1,28 @@
+services:
+  setup:
+    image: busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+    restart: "no"
+    volumes:
+      - config:/config
+    command:
+      - sh
+      - -c
+      - >-
+        test -f /config/configuration.yaml ||
+        printf '%s\n' 'default_config:' '' 'http:' '  use_x_forwarded_for: true'
+        '  trusted_proxies:' '    - 127.0.0.1' '    - ::1' > /config/configuration.yaml
+
+  homeassistant:
+    image: homeassistant/home-assistant:{{version}}
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      TZ: "{{timezone}}"
+    volumes:
+      - config:/config
+
+volumes:
+  config:

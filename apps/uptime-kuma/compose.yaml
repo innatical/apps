@@ -1,0 +1,11 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:3001"
+    volumes:
+      - data:/app/data
+
+volumes:
+  data:
