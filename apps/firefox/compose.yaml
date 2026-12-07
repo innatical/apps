@@ -1,0 +1,17 @@
+services:
+  firefox:
+    image: linuxserver/firefox:{{version}}
+    restart: unless-stopped
+    shm_size: 1gb
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "{{timezone}}"
+      TITLE: Firefox
+    ports:
+      - "{{port}}:3000"
+    volumes:
+      - config:/config
+
+volumes:
+  config:

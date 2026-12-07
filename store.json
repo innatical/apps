@@ -7,7 +7,9 @@
       "description": "Control lights, thermostats, locks and thousands of other devices from one place, with automations that run at home without the cloud.",
       "category": "Smart home",
       "website": "https://www.home-assistant.io",
-      "icon": "icon.svg",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#18bcf2",
       "image": "homeassistant/home-assistant",
       "home_network": true,
       "web_port": 8123
@@ -19,7 +21,9 @@
       "description": "Add devices that don't support HomeKit to the Home app on your iPhone, iPad and Mac, using plugins for thousands of brands.",
       "category": "Smart home",
       "website": "https://homebridge.io",
-      "icon": "icon.svg",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#7a3b94",
       "image": "homebridge/homebridge",
       "home_network": true,
       "web_port": 8581
@@ -31,7 +35,9 @@
       "description": "Watch websites and services, see their history, and get a message the moment something stops answering.",
       "category": "Tools",
       "website": "https://uptime.kuma.pet",
-      "icon": "icon.svg",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#5cdd8b",
       "image": "louislam/uptime-kuma"
     },
     {
@@ -41,7 +47,9 @@
       "description": "Keep passwords, cards and notes in a vault on your server. Works with the Bitwarden apps and browser extensions.",
       "category": "Security",
       "website": "https://github.com/dani-garcia/vaultwarden",
-      "icon": "icon.svg",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#5b6372",
       "image": "vaultwarden/server",
       "settings": [
         {
@@ -60,7 +68,9 @@
       "description": "Follow blogs and news sites in one place, without ads or tracking, and read on any device.",
       "category": "Reading",
       "website": "https://freshrss.org",
-      "icon": "icon.svg",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#0062be",
       "image": "freshrss/freshrss",
       "settings": [
         {
@@ -94,6 +104,36 @@
       "website": "https://usememos.com",
       "icon": "icon.png",
       "image": "neosmemo/memos"
+    },
+    {
+      "id": "firefox",
+      "name": "Firefox",
+      "tagline": "A web browser that runs on your server",
+      "description": "Browse from your server's connection, with bookmarks, logins and tabs that stay put between visits. Opens in a window on the desktop when you're at home.",
+      "category": "Internet",
+      "website": "https://www.mozilla.org/firefox/",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#ff7139",
+      "image": "linuxserver/firefox",
+      "embed": true,
+      "screen": "page"
     }
+  ],
+  "linux": [
+    { "flatpak": "org.mozilla.firefox", "category": "Internet" },
+    { "flatpak": "org.mozilla.Thunderbird", "category": "Internet" },
+    { "flatpak": "com.discordapp.Discord", "category": "Chat" },
+    { "flatpak": "org.signal.Signal", "category": "Chat" },
+    { "flatpak": "org.telegram.desktop", "category": "Chat" },
+    { "flatpak": "com.spotify.Client", "category": "Music & video" },
+    { "flatpak": "org.videolan.VLC", "category": "Music & video" },
+    { "flatpak": "com.obsproject.Studio", "category": "Music & video" },
+    { "flatpak": "org.libreoffice.LibreOffice", "category": "Office" },
+    { "flatpak": "org.gimp.GIMP", "category": "Graphics" },
+    { "flatpak": "org.inkscape.Inkscape", "category": "Graphics" },
+    { "flatpak": "org.blender.Blender", "category": "Graphics" },
+    { "flatpak": "com.visualstudio.code", "category": "Developer tools" },
+    { "flatpak": "com.valvesoftware.Steam", "category": "Games" }
   ]
 }

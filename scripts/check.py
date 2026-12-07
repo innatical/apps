@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ID = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
 IMAGE = re.compile(r"^\s*image:\s*['\"]?([^'\"\s]+)", re.M)
 LIMITS = {"name": 40, "tagline": 80, "category": 30}
-ICONS = {".svg", ".png", ".webp"}
+ICONS = {".png", ".webp"}
 PINNED = re.compile(r"^[a-z0-9._/-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$")
 HUB_IMAGE = re.compile(r"^([a-z0-9._-]{1,128}/)?[a-z0-9._-]{1,128}$")
 TAG = re.compile(
@@ -105,6 +105,17 @@ def has_versions(image):
     return None
 
 problems = []
+
+
+FLATPAK = re.compile(r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}$")
+
+
+def on_flathub(flatpak):
+    try:
+        with urllib.request.urlopen(f"https://flathub.org/api/v2/summary/{flatpak}", timeout=20) as reply:
+            return reply.status == 200
+    except Exception:
+        return False
 
 
 def problem(where, text):
@@ -240,6 +251,15 @@ def main():
             value = str(app.get(field, "")).strip()
             if not value or len(value) > limit:
                 problem(where, f"{field} is needed, up to {limit} characters")
+        if not isinstance(app.get("embed", False), bool):
+            problem(where, "embed must be true or false")
+        screen = app.get("screen")
+        if screen not in (None, "page", "windows"):
+            problem(where, "screen must be page or windows")
+        if screen == "page" and app.get("embed") is not True:
+            problem(where, "screen apps need embed")
+        if screen == "windows" and app.get("embed", False) is not False:
+            problem(where, "windows apps open their own windows instead of a frame, so leave out embed")
         if len(app.get("description", "")) > 2000:
             problem(where, "description is longer than 2000 characters")
         website = app.get("website")
@@ -248,11 +268,17 @@ def main():
         icon = app.get("icon", "")
         icon_path = ROOT / "apps" / app_id / icon
         if "/" in icon or Path(icon).suffix not in ICONS:
-            problem(where, "icon must be an svg, png or webp file in the app's folder")
+            problem(where, "icon must be a png or webp file in the app's folder")
         elif not icon_path.is_file():
             problem(where, f"{icon} is missing")
         elif icon_path.stat().st_size > 256 * 1024:
             problem(where, f"{icon} is bigger than 256 KB")
+        style = app.get("icon_style")
+        if style is not None and style not in ("glyph", "full"):
+            problem(where, "icon_style must be glyph or full")
+        hue = app.get("hue")
+        if hue is not None and not (isinstance(hue, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", hue)):
+            problem(where, "hue must be a colour like #f59e0b")
         compose = ROOT / "apps" / app_id / "compose.yaml"
         if not compose.is_file():
             problem(where, "compose.yaml is missing")
@@ -272,12 +298,32 @@ def main():
             missing = has_versions(image)
             if missing:
                 problem(where, f"{image} {missing}")
+    flatpaks = set()
+    for pick in index.get("linux", []):
+        flatpak = pick.get("flatpak", "")
+        where = f"linux {flatpak or '?'}"
+        if not FLATPAK.match(flatpak):
+            problem(where, "flatpak must be a Flathub app ID like org.mozilla.firefox")
+        elif flatpak in flatpaks:
+            problem(where, "is listed twice")
+        flatpaks.add(flatpak)
+        for field, limit in LIMITS.items():
+            value = pick.get(field)
+            if field == "category" and not value:
+                problem(where, "needs a category")
+            if value is not None and (not isinstance(value, str) or len(value) > limit):
+                problem(where, f"{field} must be at most {limit} characters")
+        unknown_keys = set(pick) - {"flatpak", "category", "name", "tagline", "description"}
+        for key in sorted(unknown_keys):
+            problem(where, f"use {key}")
+        if FLATPAK.match(flatpak) and not on_flathub(flatpak):
+            problem(where, "isn't on Flathub")
     for folder in (ROOT / "apps").iterdir():
         if folder.is_dir() and folder.name not in seen:
             problem(f"apps/{folder.name}", "isn't listed in store.json")
     for line in problems:
         print(line)
-    print(f"{len(seen)} apps, {len(problems)} problems")
+    print(f"{len(seen)} apps, {len(flatpaks)} Linux apps, {len(problems)} problems")
     return 1 if problems else 0
 
 
