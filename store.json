@@ -121,19 +121,125 @@
     }
   ],
   "linux": [
-    { "flatpak": "org.mozilla.firefox", "category": "Internet" },
-    { "flatpak": "org.mozilla.Thunderbird", "category": "Internet" },
-    { "flatpak": "com.discordapp.Discord", "category": "Chat" },
-    { "flatpak": "org.signal.Signal", "category": "Chat" },
-    { "flatpak": "org.telegram.desktop", "category": "Chat" },
-    { "flatpak": "com.spotify.Client", "category": "Music & video" },
-    { "flatpak": "org.videolan.VLC", "category": "Music & video" },
-    { "flatpak": "com.obsproject.Studio", "category": "Music & video" },
-    { "flatpak": "org.libreoffice.LibreOffice", "category": "Office" },
-    { "flatpak": "org.gimp.GIMP", "category": "Graphics" },
-    { "flatpak": "org.inkscape.Inkscape", "category": "Graphics" },
-    { "flatpak": "org.blender.Blender", "category": "Graphics" },
-    { "flatpak": "com.visualstudio.code", "category": "Developer tools" },
-    { "flatpak": "com.valvesoftware.Steam", "category": "Games" }
-  ]
+    { "flatpak": "io.github.ungoogled_software.ungoogled_chromium", "category": "Internet", "name": "Ungoogled Chromium", "tagline": "Chromium, without the tracking" },
+    { "flatpak": "org.chromium.Chromium", "category": "Internet", "name": "Chromium", "tagline": "A fast, open-source web browser" },
+    { "flatpak": "com.google.Chrome", "category": "Internet", "tagline": "The browser built to be yours" },
+    { "flatpak": "org.mozilla.firefox", "category": "Internet", "tagline": "Fast, private browsing" },
+    { "flatpak": "org.mozilla.Thunderbird", "category": "Internet", "tagline": "Email, calendar and contacts" },
+    { "flatpak": "org.qbittorrent.qBittorrent", "category": "Internet", "tagline": "Download torrents" },
+    { "flatpak": "com.discordapp.Discord", "category": "Chat", "tagline": "Talk, play, hang out" },
+    { "flatpak": "org.signal.Signal", "category": "Chat", "name": "Signal", "tagline": "Private messages and calls" },
+    { "flatpak": "org.telegram.desktop", "category": "Chat", "tagline": "Fast, synced messaging" },
+    { "flatpak": "com.slack.Slack", "category": "Chat", "tagline": "Chat with your team" },
+    { "flatpak": "us.zoom.Zoom", "category": "Chat", "tagline": "Video meetings" },
+    { "flatpak": "im.riot.Riot", "category": "Chat", "tagline": "Encrypted chat on Matrix" },
+    { "flatpak": "com.spotify.Client", "category": "Music & video", "tagline": "Music and podcasts" },
+    { "flatpak": "org.videolan.VLC", "category": "Music & video", "tagline": "Plays almost any video or song" },
+    { "flatpak": "com.obsproject.Studio", "category": "Music & video", "tagline": "Record and stream your screen" },
+    { "flatpak": "org.kde.kdenlive", "category": "Music & video", "tagline": "Edit videos" },
+    { "flatpak": "org.audacityteam.Audacity", "category": "Music & video", "tagline": "Record and edit audio" },
+    { "flatpak": "fr.handbrake.ghb", "category": "Music & video", "tagline": "Convert and shrink videos" },
+    { "flatpak": "io.mpv.Mpv", "category": "Music & video", "tagline": "A minimal, fast video player" },
+    { "flatpak": "org.libreoffice.LibreOffice", "category": "Work", "tagline": "Documents, spreadsheets and slides" },
+    { "flatpak": "org.onlyoffice.desktopeditors", "category": "Work", "name": "ONLYOFFICE", "tagline": "Documents, spreadsheets and slides" },
+    { "flatpak": "md.obsidian.Obsidian", "category": "Work", "tagline": "Notes that link together" },
+    { "flatpak": "net.cozic.joplin_desktop", "category": "Work", "tagline": "Notes and to-dos that sync" },
+    { "flatpak": "com.onepassword.OnePassword", "category": "Work", "tagline": "Passwords and passkeys on every device" },
+    { "flatpak": "com.bitwarden.desktop", "category": "Work", "name": "Bitwarden", "tagline": "Passwords on every device" },
+    { "flatpak": "org.keepassxc.KeePassXC", "category": "Work", "tagline": "Passwords, kept offline" },
+    { "flatpak": "org.gimp.GIMP", "category": "Create", "name": "GIMP", "tagline": "Edit photos and images" },
+    { "flatpak": "org.kde.krita", "category": "Create", "tagline": "Paint and draw" },
+    { "flatpak": "org.inkscape.Inkscape", "category": "Create", "tagline": "Vector drawing and design" },
+    { "flatpak": "org.blender.Blender", "category": "Create", "tagline": "3D modeling, animation and more" },
+    { "flatpak": "org.darktable.Darktable", "category": "Create", "tagline": "Develop raw camera photos" },
+    { "flatpak": "com.github.PintaProject.Pinta", "category": "Create", "tagline": "Simple image editing" },
+    { "flatpak": "com.valvesoftware.Steam", "category": "Games", "tagline": "Thousands of games, one library" },
+    { "flatpak": "com.heroicgameslauncher.hgl", "category": "Games", "tagline": "Bring your other game libraries" },
+    { "flatpak": "org.prismlauncher.PrismLauncher", "category": "Games", "tagline": "Minecraft, with mods" },
+    { "flatpak": "org.libretro.RetroArch", "category": "Games", "tagline": "Play classic consoles" },
+    { "flatpak": "net.lutris.Lutris", "category": "Games", "tagline": "All your games in one place" },
+    { "flatpak": "com.usebottles.bottles", "category": "Games", "tagline": "Run apps made for other systems" },
+    { "flatpak": "com.visualstudio.code", "category": "Developer tools", "tagline": "Code editor" },
+    { "flatpak": "dev.zed.Zed", "category": "Developer tools", "tagline": "A fast, collaborative code editor" },
+    { "flatpak": "com.jetbrains.IntelliJ-IDEA-Community", "category": "Developer tools", "name": "IntelliJ IDEA", "tagline": "Java and Kotlin IDE" },
+    { "flatpak": "io.podman_desktop.PodmanDesktop", "category": "Developer tools", "tagline": "Run containers" },
+    { "flatpak": "com.getpostman.Postman", "category": "Developer tools", "tagline": "Build and test APIs" },
+    { "flatpak": "io.github.shiftey.Desktop", "category": "Developer tools", "tagline": "Git without the command line" },
+    { "flatpak": "org.localsend.localsend_app", "category": "Utilities", "tagline": "Send files to nearby devices" },
+    { "flatpak": "com.github.tchx84.Flatseal", "category": "Utilities", "tagline": "Choose what each app can access" },
+    { "flatpak": "io.missioncenter.MissionCenter", "category": "Utilities", "tagline": "See what’s using your computer" },
+    { "flatpak": "com.rustdesk.RustDesk", "category": "Utilities", "tagline": "Help someone remotely" }
+  ],
+  "linux_discover": {
+    "feature": {
+      "flatpak": "com.valvesoftware.Steam",
+      "kicker": "Editor’s pick",
+      "headline": "Your games, all here",
+      "blurb": "Thousands of games, ready to play on this computer."
+    },
+    "spotlights": [
+      {
+        "flatpak": "md.obsidian.Obsidian",
+        "kicker": "Worth a look"
+      },
+      {
+        "flatpak": "com.obsproject.Studio",
+        "kicker": "Go live"
+      }
+    ],
+    "collections": [
+      {
+        "title": "Make something",
+        "flatpaks": [
+          "org.gimp.GIMP",
+          "org.kde.krita",
+          "org.inkscape.Inkscape",
+          "org.blender.Blender",
+          "org.darktable.Darktable",
+          "org.kde.kdenlive",
+          "org.audacityteam.Audacity"
+        ]
+      },
+      {
+        "title": "Build something",
+        "flatpaks": [
+          "dev.zed.Zed",
+          "com.visualstudio.code",
+          "io.podman_desktop.PodmanDesktop",
+          "io.github.shiftey.Desktop",
+          "com.getpostman.Postman",
+          "com.jetbrains.IntelliJ-IDEA-Community"
+        ]
+      },
+      {
+        "title": "Get work done",
+        "flatpaks": [
+          "org.libreoffice.LibreOffice",
+          "md.obsidian.Obsidian",
+          "org.mozilla.Thunderbird",
+          "net.cozic.joplin_desktop",
+          "com.slack.Slack",
+          "us.zoom.Zoom"
+        ]
+      },
+      {
+        "title": "Game night",
+        "flatpaks": [
+          "com.valvesoftware.Steam",
+          "com.heroicgameslauncher.hgl",
+          "org.prismlauncher.PrismLauncher",
+          "org.libretro.RetroArch",
+          "net.lutris.Lutris"
+        ]
+      }
+    ],
+    "start": [
+      "io.github.ungoogled_software.ungoogled_chromium",
+      "com.onepassword.OnePassword",
+      "com.spotify.Client",
+      "com.discordapp.Discord",
+      "org.libreoffice.LibreOffice",
+      "org.videolan.VLC"
+    ]
+  }
 }

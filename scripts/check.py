@@ -231,6 +231,51 @@ def check_compose(where, text, main, home):
             problem(where, f"can't {reason}")
 
 
+def check_text(where, value, limit):
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        problem(where, f"must be text of at most {limit} characters")
+
+
+def check_listed(where, flatpak, flatpaks):
+    if flatpak not in flatpaks:
+        problem(where, f"{flatpak} isn't in linux")
+
+
+def check_discover(discover, flatpaks):
+    if discover is None:
+        return
+    where = "linux_discover"
+    if not isinstance(discover, dict):
+        problem(where, "must be an object")
+        return
+    for key in sorted(set(discover) - {"feature", "spotlights", "collections", "start"}):
+        problem(where, f"use {key}")
+    feature = discover.get("feature")
+    if feature is not None:
+        check_listed(f"{where} feature", feature.get("flatpak"), flatpaks)
+        for field, limit in {"kicker": 30, "headline": 40, "blurb": 160}.items():
+            check_text(f"{where} feature {field}", feature.get(field), limit)
+    spotlights = discover.get("spotlights", [])
+    if len(spotlights) > 2:
+        problem(where, "has room for 2 spotlights")
+    for spotlight in spotlights:
+        check_listed(f"{where} spotlight", spotlight.get("flatpak"), flatpaks)
+        check_text(f"{where} spotlight kicker", spotlight.get("kicker"), 30)
+    collections = discover.get("collections", [])
+    if len(collections) > 4:
+        problem(where, "has room for 4 collections")
+    for collection in collections:
+        title = collection.get("title")
+        check_text(f"{where} collection title", title, 30)
+        apps = collection.get("flatpaks", [])
+        if not 2 <= len(apps) <= 12:
+            problem(f"{where} {title}", "needs 2 to 12 apps")
+        for flatpak in apps:
+            check_listed(f"{where} {title}", flatpak, flatpaks)
+    for flatpak in discover.get("start", []):
+        check_listed(f"{where} start", flatpak, flatpaks)
+
+
 def main():
     try:
         index = json.loads((ROOT / "store.json").read_text())
@@ -318,6 +363,7 @@ def main():
             problem(where, f"use {key}")
         if FLATPAK.match(flatpak) and not on_flathub(flatpak):
             problem(where, "isn't on Flathub")
+    check_discover(index.get("linux_discover"), flatpaks)
     for folder in (ROOT / "apps").iterdir():
         if folder.is_dir() and folder.name not in seen:
             problem(f"apps/{folder.name}", "isn't listed in store.json")

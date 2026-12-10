@@ -21,6 +21,15 @@ The apps listed in innatical Cloud's store.
 
 Its name, tagline (Flathub's summary), description, icon and website come from Flathub. Set `name`, `tagline` or `description` to write our own instead. These are our picks; people can also search all of Flathub from the store.
 
+`linux_discover` lays out the store's Discover page, using apps from `linux`:
+
+- `feature`: the big card, with a `kicker` (up to 30 characters), `headline` (40) and `blurb` (160). Its first Flathub screenshot is shown beside them.
+- `spotlights`: up to 2 small cards, each an app and a `kicker`.
+- `collections`: up to 4, each a `title` and 2 to 12 `flatpaks`.
+- `start`: apps for the "Start here" list below.
+
+Keep the copy about the apps themselves. Don't compare them to, or name, other companies' products.
+
 An `id` is lowercase letters, numbers and hyphens, and becomes the app's address, such as `memos.adam.innatical.cloud`.
 
 In compose files:
