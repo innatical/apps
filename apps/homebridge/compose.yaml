@@ -5,6 +5,7 @@ services:
     network_mode: host
     environment:
       TZ: "{{timezone}}"
+      ENABLE_AVAHI: "0"
     volumes:
       - data:/homebridge
 
