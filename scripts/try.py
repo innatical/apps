@@ -196,17 +196,21 @@ def free_space():
     return int(fields[3]) // (1024 * 1024) if len(fields) > 3 else None
 
 
-def build_here(image):
-    folder = ROOT / "images" / image.removeprefix("innatical/")
-    if not image.startswith("innatical/") or not (folder / "Dockerfile").is_file():
-        return None
-    found = re.search(r"^ARG [A-Z_]*VERSION=(\S+)", (folder / "Dockerfile").read_text(), re.M)
-    tag = found.group(1)
-    built = subprocess.run(["docker", "build", "-q", "-t", f"{image}:{tag}", str(folder)],
-                           capture_output=True, text=True)
-    if built.returncode:
-        raise RuntimeError(f"couldn't build {image}: {built.stderr.strip()[-800:]}")
-    return tag
+def newest_release(repo):
+    request = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=100",
+                                     headers={"User-Agent": "innatical-store-try"})
+    with urllib.request.urlopen(request, timeout=20) as reply:
+        releases = json.load(reply)
+    settled = datetime.now(timezone.utc) - SETTLE
+    found = []
+    for release in releases:
+        parsed = parse(release["tag_name"])
+        published = release.get("published_at")
+        if release.get("draft") or release.get("prerelease") or not parsed or parsed[1] or not published:
+            continue
+        if datetime.fromisoformat(published.replace("Z", "+00:00")) <= settled:
+            found.append((parsed[0], release["tag_name"]))
+    return max(found)[1] if found else None
 
 
 def tcp_answers(port):
@@ -223,8 +227,10 @@ def tcp_answers(port):
 
 def attempt(app, keep):
     app_id = app["id"]
-    tag = build_here(app["image"])
-    if tag:
+    tag = newest_release(app["build"]) if app.get("build") else None
+    if app.get("build"):
+        if not tag:
+            return "no stable release on GitHub"
         version = tag
     else:
         newest = newest_stable(app["image"], app.get("tag_suffix"))
@@ -244,10 +250,10 @@ def attempt(app, keep):
     probe = (lambda: tcp_answers(open_ports[0])) if open_ports and "{{port}}" not in template else (
         lambda: answers(port))
     images = re.findall(r"^\s*image:\s*['\"]?([^'\"\s]+)", text, re.M)
-    new = [i for i in images if not i.startswith("innatical/") and subprocess.run(
+    new = [i for i in images if subprocess.run(
         ["docker", "image", "inspect", i], capture_output=True).returncode]
     try:
-        up = compose(project, file.name, "up", "-d", "--quiet-pull")
+        up = compose(project, file.name, "up", "-d", "--quiet-pull", "--build")
         if up.returncode:
             return f"{tag}: didn't start: {up.stderr.strip()[-800:]}"
         started = time.monotonic()
@@ -267,7 +273,8 @@ def attempt(app, keep):
         return f"{tag}: {problem}\n{logs}"
     finally:
         if not keep:
-            compose(project, file.name, "down", "-v", "--remove-orphans")
+            built = ["--rmi", "local"] if app.get("build") else []
+            compose(project, file.name, "down", "-v", "--remove-orphans", *built)
             Path(file.name).unlink()
             if new:
                 subprocess.run(["docker", "image", "rm", *new], capture_output=True)

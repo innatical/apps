@@ -8,8 +8,8 @@
 
 An app should:
 
-- Have a web page, published on `{{port}}`.
-- Publish versions on Docker Hub with tags like `1.2.3`, and use `{{version}}` as the tag of its image.
+- Have a web page published on `{{port}}`, or set `open_ports` if it has none.
+- Publish versions on Docker Hub with tags like `1.2.3`, and use `{{version}}` as the tag of its image. If it has no image, set `build` and build it from GitHub releases as the README describes.
 - Pin any other images as `name:version@sha256:digest`, using releases that are at least a week old.
 - Keep its data in named volumes, never folders from the server.
 - Not use privileged mode, extra capabilities, devices, env files, configs or secrets, or host networking unless it sets `home_network`.

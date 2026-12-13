@@ -320,7 +320,7 @@
       "icon": "icon.png",
       "icon_style": "glyph",
       "hue": "#16a3b8",
-      "image": "innatical/pocketbase",
+      "build": "pocketbase/pocketbase",
       "domain": "optional",
       "settings": [
         {

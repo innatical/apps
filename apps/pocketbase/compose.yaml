@@ -1,6 +1,47 @@
 services:
   pocketbase:
-    image: innatical/pocketbase:{{version}}
+    build:
+      context: .
+      args:
+        VERSION: "{{version}}"
+      dockerfile_inline: |
+        FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+        ARG VERSION
+        ARG TARGETARCH
+        RUN apk add --no-cache ca-certificates unzip && adduser -D -H -u 1000 pocketbase
+        RUN <<'BUILD'
+        set -e
+        release="$${VERSION#v}"
+        zip="pocketbase_$${release}_linux_$${TARGETARCH}.zip"
+        from="https://github.com/pocketbase/pocketbase/releases/download/v$${release}"
+        cd /tmp
+        wget -q "$$from/$$zip" "$$from/checksums.txt"
+        grep "  $$zip$$" checksums.txt | sha256sum -c -
+        mkdir -p /pb/pb_data /pb/pb_public /pb/pb_hooks /pb/pb_migrations
+        unzip -q "$$zip" pocketbase -d /pb
+        rm -f /tmp/*
+        printf '<!doctype html>\n<meta http-equiv="refresh" content="0; url=/_/">\n' > /pb/pb_public/index.html
+        cat > /pb/start.sh <<'START'
+        #!/bin/sh
+        set -e
+        if [ -n "$$PB_ENCRYPTION_KEY" ]; then
+            PB_ENCRYPTION_KEY=$$(printf '%s' "$$PB_ENCRYPTION_KEY" | cut -c1-32)
+            export PB_ENCRYPTION_KEY
+            set -- --encryptionEnv=PB_ENCRYPTION_KEY "$$@"
+        fi
+        if [ -n "$$PB_ADMIN_EMAIL" ] && [ -n "$$PB_ADMIN_PASSWORD" ] && [ ! -e /pb/pb_data/.admin ]; then
+            /pb/pocketbase superuser upsert "$$PB_ADMIN_EMAIL" "$$PB_ADMIN_PASSWORD" "$$@"
+            touch /pb/pb_data/.admin
+        fi
+        exec /pb/pocketbase serve --http=0.0.0.0:8080 "$$@"
+        START
+        chmod 755 /pb/start.sh
+        chown -R pocketbase:pocketbase /pb
+        BUILD
+        USER pocketbase
+        WORKDIR /pb
+        EXPOSE 8080
+        ENTRYPOINT ["/pb/start.sh"]
     restart: unless-stopped
     ports:
       - "{{port}}:8080"

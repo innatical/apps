@@ -23,7 +23,7 @@ SUFFIX = re.compile(r"^-[a-z]{1,19}$")
 PROJECT = "check"
 TOP = {"name", "services", "volumes", "networks"}
 SERVICE = {
-    "cap_add", "cap_drop", "command", "cpus", "depends_on", "deploy", "dns", "entrypoint",
+    "build", "cap_add", "cap_drop", "command", "cpus", "depends_on", "deploy", "dns", "entrypoint",
     "environment", "expose", "extra_hosts", "healthcheck", "hostname", "image", "init",
     "labels", "links", "logging", "mem_limit", "mem_reservation", "network_mode", "networks",
     "pids_limit", "platform", "ports", "privileged", "profiles", "pull_policy", "read_only",
@@ -41,7 +41,28 @@ def unknown(mapping, allowed, what):
             if not key.startswith("x-") and key not in allowed]
 
 
-def contained(config, home):
+def built(build, context):
+    found = unknown(build, {"context", "dockerfile_inline", "args"}, "build")
+    if build.get("context", "").rstrip("/") not in context:
+        found.append("build from files on the server")
+    dockerfile = build.get("dockerfile_inline")
+    if not isinstance(dockerfile, str):
+        return found + ["build without a dockerfile_inline"]
+    for line in dockerfile.splitlines():
+        words = line.split()
+        instruction = words[0].upper() if words else ""
+        if "--mount" in line:
+            found.append("mount files while building")
+        elif instruction in ("COPY", "ADD"):
+            found.append("copy files from the server into an image")
+        elif instruction == "FROM":
+            image = next((w for w in words[1:] if not w.startswith("--")), "")
+            if not PINNED.match(image):
+                found.append(f"build from {image} without pinning it as name:version@sha256:digest")
+    return found
+
+
+def contained(config, home, context=()):
     """Keep in step with src/apps/contain.rs in the OS, which enforces the same rules."""
     found = unknown(config, TOP, "compose.yaml")
     if config.get("name") != PROJECT:
@@ -75,6 +96,8 @@ def contained(config, home):
             cap = str(cap).upper().removeprefix("CAP_")
             if cap not in DEFAULT_CAPS:
                 found.append(f"add the {cap} capability")
+        if "build" in service:
+            found += built(service["build"] or {}, context)
         deploy = service.get("deploy") or {}
         found += unknown(deploy, {"resources", "restart_policy", "replicas"}, "deploy")
         resources = deploy.get("resources") or {}
@@ -111,6 +134,20 @@ def has_versions(image, suffix=None):
     return None
 
 problems = []
+REPO = re.compile(r"^[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}$")
+
+
+def has_releases(repo):
+    request = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=30",
+                                     headers={"User-Agent": "innatical-store-check"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as reply:
+            releases = json.load(reply)
+    except Exception as error:
+        return f"couldn't read its releases on GitHub: {error}"
+    if not any(TAG.match(r["tag_name"]) for r in releases if not r.get("draft")):
+        return "has no releases like v1.2.3 on GitHub"
+    return None
 
 
 FLATPAK = re.compile(r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}$")
@@ -205,15 +242,18 @@ def check_settings(where, settings, text):
                 problem(where, f"{use.group(1)} must be inside double quotes")
 
 
-def check_compose(where, text, main, home, open_ports=()):
+def check_compose(where, text, main, home, open_ports=(), build=None):
     if not home and not open_ports and "{{port}}" not in text:
         problem(where, "publish the web port on {{port}}")
     for port in open_ports:
         if f'"{port}:{port}"' not in text:
             problem(where, f'publish port {port} as "{port}:{port}"')
-    if f"{main}:{{{{version}}}}" not in text:
+    if build:
+        if "dockerfile_inline" not in text or text.count("{{version}}") != 1:
+            problem(where, "pass {{version}} once to a dockerfile_inline build as an arg")
+    elif f"{main}:{{{{version}}}}" not in text:
         problem(where, f"use {main}:{{{{version}}}} for the app's image")
-    if text.count("{{version}}") != text.count(f"{main}:{{{{version}}}}"):
+    elif text.count("{{version}}") != text.count(f"{main}:{{{{version}}}}"):
         problem(where, f"use {{{{version}}}} only in {main}:{{{{version}}}}")
     for image in IMAGE.findall(text):
         if image == f"{main}:{{{{version}}}}":
@@ -228,6 +268,7 @@ def check_compose(where, text, main, home, open_ports=()):
     with tempfile.NamedTemporaryFile("w", suffix=".yaml") as file:
         file.write(filled)
         file.flush()
+        context = (str(Path(file.name).parent), str(Path(file.name).resolve().parent))
         run = subprocess.run(
             ["docker", "compose", "-p", PROJECT, "-f", file.name, "config",
              "--format", "json", "--no-env-resolution"],
@@ -237,7 +278,7 @@ def check_compose(where, text, main, home, open_ports=()):
         if run.returncode:
             problem(where, run.stderr.strip())
             return
-        for reason in contained(json.loads(run.stdout), home):
+        for reason in contained(json.loads(run.stdout), home, context):
             problem(where, f"can't {reason}")
 
 
@@ -357,17 +398,24 @@ def main():
                     and all(isinstance(p, int) and 0 < p < 65536 for p in open_ports)):
                 problem(where, "open_ports must be a list of up to 10 port numbers")
                 open_ports = []
-            check_compose(f"{where}/compose.yaml", text, app.get("image", ""), home, open_ports)
+            check_compose(f"{where}/compose.yaml", text, app.get("image", ""), home, open_ports,
+                          app.get("build"))
         image = app.get("image", "")
         suffix = app.get("tag_suffix")
         if suffix is not None and not (isinstance(suffix, str) and SUFFIX.match(suffix)):
             problem(where, "tag_suffix must be - and lowercase letters, like -ce")
             suffix = None
-        built_here = image.startswith("innatical/") and (
-            ROOT / "images" / image.removeprefix("innatical/") / "Dockerfile").is_file()
-        if not HUB_IMAGE.match(image):
+        build = app.get("build")
+        if build is not None:
+            if image or not (isinstance(build, str) and REPO.match(build)):
+                problem(where, "build must be a GitHub repository like owner/app, without an image")
+            else:
+                missing = has_releases(build)
+                if missing:
+                    problem(where, f"{build} {missing}")
+        elif not HUB_IMAGE.match(image):
             problem(where, "image must be a Docker Hub name like owner/app")
-        elif not built_here:
+        else:
             missing = has_versions(image, suffix)
             if missing:
                 problem(where, f"{image} {missing}")
