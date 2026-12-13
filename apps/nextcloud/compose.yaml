@@ -1,0 +1,54 @@
+services:
+  nextcloud:
+    image: nextcloud:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:80"
+    environment: &nextcloud
+      TZ: "{{timezone}}"
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: "{{secret:DB_PASSWORD}}"
+      REDIS_HOST: redis
+      NEXTCLOUD_TRUSTED_DOMAINS: "{{domain}}"
+      OVERWRITEHOST: "{{domain}}"
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: "https://{{domain}}"
+      PHP_UPLOAD_LIMIT: 16G
+    volumes:
+      - html:/var/www/html
+    depends_on:
+      - db
+      - redis
+
+  cron:
+    image: nextcloud:{{version}}
+    restart: unless-stopped
+    entrypoint: /cron.sh
+    environment: *nextcloud
+    volumes:
+      - html:/var/www/html
+    depends_on:
+      - nextcloud
+
+  db:
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    restart: unless-stopped
+    command: --transaction-isolation=READ-COMMITTED
+    environment:
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: "{{secret:DB_PASSWORD}}"
+      MARIADB_ROOT_PASSWORD: "{{secret:DB_ROOT_PASSWORD}}"
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - db:/var/lib/mysql
+
+  redis:
+    image: redis:8.4.9@sha256:c958b95c8b911841fd7829c2ef7bb995d8c824dfba86fe40f24a12e3ba7899b4
+    restart: unless-stopped
+
+volumes:
+  html:
+  db:

@@ -14,9 +14,10 @@ ICONS = {".png", ".webp"}
 PINNED = re.compile(r"^[a-z0-9._/-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$")
 HUB_IMAGE = re.compile(r"^([a-z0-9._-]{1,128}/)?[a-z0-9._-]{1,128}$")
 TAG = re.compile(
-    r"^(v?\d+(\.\d+){1,3}((a|b|rc)\d+|-(alpha|beta|rc)[.-]?\d*(\.\d+)*)?|((alpha|beta)-)?\d{4}-\d\d-\d\d)$",
+    r"^(v?\d+(\.\d+){1,3}((a|b|rc)\d+|-(alpha|beta|rc)[.-]?\d*(\.\d+)*|-[0-9a-f]{7,})?|((alpha|beta)-)?\d{4}-\d\d-\d\d)$",
     re.I,
 )
+SUFFIX = re.compile(r"^-[a-z]{1,19}$")
 
 
 PROJECT = "check"
@@ -92,7 +93,7 @@ def contained(config, home):
     return found
 
 
-def has_versions(image):
+def has_versions(image, suffix=None):
     repository = image if "/" in image else f"library/{image}"
     url = f"https://hub.docker.com/v2/repositories/{repository}/tags?page_size=100&ordering=last_updated"
     try:
@@ -100,6 +101,11 @@ def has_versions(image):
             tags = json.load(reply)["results"]
     except Exception as error:
         return f"couldn't read its tags on Docker Hub: {error}"
+    if suffix:
+        pattern = re.compile(r"^v?\d+(\.\d+){1,3}" + re.escape(suffix) + r"(\.\d+)?$")
+        if not any(pattern.match(tag["name"]) for tag in tags):
+            return f"has no version tags like 1.2.3{suffix} on Docker Hub"
+        return None
     if not any(TAG.match(tag["name"]) for tag in tags):
         return "has no version tags like 1.2.3 on Docker Hub"
     return None
@@ -199,9 +205,12 @@ def check_settings(where, settings, text):
                 problem(where, f"{use.group(1)} must be inside double quotes")
 
 
-def check_compose(where, text, main, home):
-    if not home and "{{port}}" not in text:
+def check_compose(where, text, main, home, open_ports=()):
+    if not home and not open_ports and "{{port}}" not in text:
         problem(where, "publish the web port on {{port}}")
+    for port in open_ports:
+        if f'"{port}:{port}"' not in text:
+            problem(where, f'publish port {port} as "{port}:{port}"')
     if f"{main}:{{{{version}}}}" not in text:
         problem(where, f"use {main}:{{{{version}}}} for the app's image")
     if text.count("{{version}}") != text.count(f"{main}:{{{{version}}}}"):
@@ -214,6 +223,7 @@ def check_compose(where, text, main, home):
     filled = re.sub(r"\{\{\s*secret:[A-Za-z0-9_-]+\s*\}\}", "check", text)
     filled = SETTING_USE.sub("check", filled)
     filled = filled.replace("{{port}}", "8080").replace("{{timezone}}", "UTC")
+    filled = filled.replace("{{domain}}", "app.example.com")
     filled = filled.replace("{{version}}", "1.0.0")
     with tempfile.NamedTemporaryFile("w", suffix=".yaml") as file:
         file.write(filled)
@@ -305,6 +315,11 @@ def main():
             problem(where, "screen apps need embed")
         if screen == "windows" and app.get("embed", False) is not False:
             problem(where, "windows apps open their own windows instead of a frame, so leave out embed")
+        domain = app.get("domain")
+        if domain not in (None, "required", "optional"):
+            problem(where, "domain must be required or optional")
+        if domain == "required" and app.get("home_network"):
+            problem(where, "home network apps can't need a domain")
         if len(app.get("description", "")) > 2000:
             problem(where, "description is longer than 2000 characters")
         website = app.get("website")
@@ -335,12 +350,25 @@ def main():
                 problem(where, "home_network apps need a web_port")
             text = compose.read_text()
             check_settings(where, app.get("settings", []), text)
-            check_compose(f"{where}/compose.yaml", text, app.get("image", ""), home)
+            if "{{domain}}" in text and domain != "required":
+                problem(where, "only apps whose domain is required can use {{domain}}")
+            open_ports = app.get("open_ports", [])
+            if not (isinstance(open_ports, list) and len(open_ports) <= 10
+                    and all(isinstance(p, int) and 0 < p < 65536 for p in open_ports)):
+                problem(where, "open_ports must be a list of up to 10 port numbers")
+                open_ports = []
+            check_compose(f"{where}/compose.yaml", text, app.get("image", ""), home, open_ports)
         image = app.get("image", "")
+        suffix = app.get("tag_suffix")
+        if suffix is not None and not (isinstance(suffix, str) and SUFFIX.match(suffix)):
+            problem(where, "tag_suffix must be - and lowercase letters, like -ce")
+            suffix = None
+        built_here = image.startswith("innatical/") and (
+            ROOT / "images" / image.removeprefix("innatical/") / "Dockerfile").is_file()
         if not HUB_IMAGE.match(image):
             problem(where, "image must be a Docker Hub name like owner/app")
-        else:
-            missing = has_versions(image)
+        elif not built_here:
+            missing = has_versions(image, suffix)
             if missing:
                 problem(where, f"{image} {missing}")
     flatpaks = set()

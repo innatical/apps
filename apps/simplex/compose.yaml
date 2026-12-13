@@ -1,0 +1,17 @@
+services:
+  smp-server:
+    image: simplexchat/smp-server:{{version}}
+    restart: unless-stopped
+    ports:
+      - "5223:5223"
+    environment:
+      ADDR: "{{setting:ADDRESS}}"
+      PASS: "{{secret:QUEUE_PASSWORD}}"
+      WEB_MANUAL: "1"
+    volumes:
+      - config:/etc/opt/simplex
+      - logs:/var/opt/simplex
+
+volumes:
+  config:
+  logs:

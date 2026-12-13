@@ -1,0 +1,14 @@
+services:
+  code-server:
+    image: codercom/code-server:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:8080"
+    environment:
+      TZ: "{{timezone}}"
+      PASSWORD: "{{setting:PASSWORD}}"
+    volumes:
+      - home:/home/coder
+
+volumes:
+  home:

@@ -1,0 +1,41 @@
+services:
+  immich:
+    image: altran1502/immich-server:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:2283"
+    environment:
+      TZ: "{{timezone}}"
+      DB_HOSTNAME: database
+      DB_USERNAME: postgres
+      DB_PASSWORD: "{{secret:DB_PASSWORD}}"
+      DB_DATABASE_NAME: immich
+      REDIS_HOSTNAME: redis
+      IMMICH_MACHINE_LEARNING_ENABLED: "false"
+    volumes:
+      - library:/data
+    depends_on:
+      - redis
+      - database
+
+  redis:
+    image: valkey/valkey:9.2.1@sha256:1b0f8bddc9e92cfb06880738844dcfab84133c7b6a4825f5379cfcd7b8d53c70
+    restart: unless-stopped
+    healthcheck:
+      test: redis-cli ping | grep -q PONG || exit 1
+
+  database:
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "{{secret:DB_PASSWORD}}"
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - database:/var/lib/postgresql/data
+
+volumes:
+  library:
+  database:

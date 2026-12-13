@@ -118,6 +118,253 @@
       "image": "linuxserver/firefox",
       "embed": true,
       "screen": "page"
+    },
+    {
+      "id": "n8n",
+      "name": "n8n",
+      "tagline": "Automate the work between your apps",
+      "description": "Connect hundreds of apps and services into workflows that run on a schedule or when something happens, built by dragging steps together.",
+      "category": "Tools",
+      "website": "https://n8n.io",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#ea4b71",
+      "image": "n8nio/n8n"
+    },
+    {
+      "id": "code-server",
+      "name": "code-server",
+      "tagline": "Write code from any browser",
+      "description": "A full code editor with a terminal, extensions and your projects, running on your server so you can pick up where you left off from any computer.",
+      "category": "Developer",
+      "website": "https://coder.com/docs/code-server",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#3b82f6",
+      "image": "codercom/code-server",
+      "settings": [
+        {
+          "id": "PASSWORD",
+          "name": "Password",
+          "description": "You'll type this to open the editor.",
+          "kind": "password",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "gitea",
+      "name": "Gitea",
+      "tagline": "Host your own Git repositories",
+      "description": "Keep code in repositories on your server, with issues, pull requests, wikis and automated builds.",
+      "category": "Developer",
+      "website": "https://about.gitea.com",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#609926",
+      "image": "gitea/gitea",
+      "domain": "optional",
+      "settings": [
+        {
+          "id": "DISABLE_REGISTRATION",
+          "name": "Turn off sign-ups",
+          "description": "Turn this on once everyone who should have an account has one, so no one else can sign up.",
+          "kind": "switch",
+          "default": "false"
+        }
+      ]
+    },
+    {
+      "id": "appsmith",
+      "name": "Appsmith",
+      "tagline": "Build tools for your team",
+      "description": "Put together dashboards, admin panels and forms on top of your databases and APIs, by dragging in tables, charts and buttons.",
+      "category": "Developer",
+      "website": "https://www.appsmith.com",
+      "icon": "icon.png",
+      "image": "appsmith/appsmith-ce"
+    },
+    {
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "tagline": "Stream your films, shows and music",
+      "description": "Organise your own films, shows and music with artwork and details, and play them on your TV, phone or browser.",
+      "category": "Music & video",
+      "website": "https://jellyfin.org",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#00a4dc",
+      "image": "jellyfin/jellyfin",
+      "domain": "optional"
+    },
+    {
+      "id": "immich",
+      "name": "Immich",
+      "tagline": "Back up your photos and videos",
+      "description": "Back up photos and videos from your phone automatically, then browse them on a timeline, in albums and on a map, and share them with family.",
+      "category": "Photos",
+      "website": "https://immich.app",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#4250af",
+      "image": "altran1502/immich-server",
+      "domain": "optional"
+    },
+    {
+      "id": "nextcloud",
+      "name": "Nextcloud",
+      "tagline": "Files, calendars and contacts you keep",
+      "description": "Sync files between your computers and phone, share them with a link, and keep your calendars, contacts and documents in one place.",
+      "category": "Files",
+      "website": "https://nextcloud.com",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#0082c9",
+      "image": "nextcloud",
+      "domain": "required"
+    },
+    {
+      "id": "ghost",
+      "name": "Ghost",
+      "tagline": "Publish a blog and newsletter",
+      "description": "Write posts in a clean editor, publish them to your own site, and send them to subscribers by email, with free and paid memberships.",
+      "category": "Websites",
+      "website": "https://ghost.org",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#738a94",
+      "image": "ghost",
+      "domain": "required"
+    },
+    {
+      "id": "wordpress",
+      "name": "WordPress",
+      "tagline": "Build any kind of website",
+      "description": "Make a blog, a shop or a site for your business, with thousands of themes and plugins to choose from.",
+      "category": "Websites",
+      "website": "https://wordpress.org",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#21759b",
+      "image": "wordpress",
+      "domain": "required"
+    },
+    {
+      "id": "mattermost",
+      "name": "Mattermost",
+      "tagline": "Chat with your team",
+      "description": "Talk in channels and direct messages, share files and search everything your team has said, on the web, desktop and phone.",
+      "category": "Chat",
+      "website": "https://mattermost.com",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#0058cc",
+      "image": "mattermost/mattermost-team-edition",
+      "domain": "required"
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "tagline": "Plan, build and ship code together",
+      "description": "Host Git repositories with merge requests, issues, boards and built-in pipelines that test and deploy your code. Needs at least 4 GB of memory.",
+      "category": "Developer",
+      "website": "https://about.gitlab.com",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#fc6d26",
+      "image": "gitlab/gitlab-ce",
+      "tag_suffix": "-ce",
+      "domain": "required",
+      "settings": [
+        {
+          "id": "ROOT_PASSWORD",
+          "name": "Administrator password",
+          "description": "Sign in as root with this the first time. Use at least 8 characters that aren't a common password.",
+          "kind": "password",
+          "required": true,
+          "once": true
+        }
+      ]
+    },
+    {
+      "id": "plex",
+      "name": "Plex",
+      "tagline": "Your films and shows on every screen",
+      "description": "Organise your own films, shows, music and photos, and play them on your TV, phone, games console or browser.",
+      "category": "Music & video",
+      "website": "https://www.plex.tv",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#e5a00d",
+      "image": "plexinc/pms-docker",
+      "home_network": true,
+      "web_port": 32400,
+      "settings": [
+        {
+          "id": "PLEX_CLAIM",
+          "name": "Claim code",
+          "description": "Sign in at plex.tv/claim and paste the code here within 4 minutes, so this server joins your Plex account. Leave it empty to set that up later from your home network.",
+          "kind": "text",
+          "default": "",
+          "once": true
+        }
+      ]
+    },
+    {
+      "id": "pocketbase",
+      "name": "PocketBase",
+      "tagline": "A backend for your app in one file",
+      "description": "Get a database, user accounts, file storage and live updates for your web or mobile app, with an admin dashboard to manage it all.",
+      "category": "Developer",
+      "website": "https://pocketbase.io",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#16a3b8",
+      "image": "innatical/pocketbase",
+      "domain": "optional",
+      "settings": [
+        {
+          "id": "ADMIN_EMAIL",
+          "name": "Admin email",
+          "description": "You'll sign in to the dashboard with this.",
+          "kind": "email",
+          "required": true,
+          "once": true
+        },
+        {
+          "id": "ADMIN_PASSWORD",
+          "name": "Admin password",
+          "description": "Use at least 10 characters.",
+          "kind": "password",
+          "required": true,
+          "once": true
+        }
+      ]
+    },
+    {
+      "id": "simplex",
+      "name": "SimpleX Server",
+      "tagline": "Relay messages for SimpleX Chat",
+      "description": "Run your own relay for SimpleX Chat, so your conversations pass through a server you control. It has no web page: add its address in the SimpleX app. The address is in the app's logs.",
+      "category": "Chat",
+      "website": "https://simplex.chat",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#0053d0",
+      "image": "simplexchat/smp-server",
+      "open_ports": [
+        5223
+      ],
+      "settings": [
+        {
+          "id": "ADDRESS",
+          "name": "Address",
+          "description": "The domain or public IP address people's apps connect to, such as smp.example.com. It can't be changed later.",
+          "kind": "text",
+          "required": true,
+          "once": true
+        }
+      ]
     }
   ],
   "linux": [

@@ -1,0 +1,17 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:8096"
+    environment:
+      TZ: "{{timezone}}"
+    volumes:
+      - config:/config
+      - cache:/cache
+      - media:/media
+
+volumes:
+  config:
+  cache:
+  media:

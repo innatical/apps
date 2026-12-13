@@ -1,0 +1,14 @@
+services:
+  appsmith:
+    image: appsmith/appsmith-ce:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:80"
+    environment:
+      TZ: "{{timezone}}"
+      APPSMITH_DISABLE_TELEMETRY: "true"
+    volumes:
+      - stacks:/appsmith-stacks
+
+volumes:
+  stacks:

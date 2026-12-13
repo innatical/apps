@@ -1,0 +1,27 @@
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:{{version}}
+    restart: unless-stopped
+    shm_size: 256m
+    ports:
+      - "{{port}}:80"
+    environment:
+      TZ: "{{timezone}}"
+      GITLAB_ROOT_PASSWORD: "{{setting:ROOT_PASSWORD}}"
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'https://{{domain}}'
+        nginx['listen_port'] = 80
+        nginx['listen_https'] = false
+        letsencrypt['enable'] = false
+        gitlab_rails['time_zone'] = '{{timezone}}'
+        prometheus_monitoring['enable'] = false
+        puma['worker_processes'] = 2
+    volumes:
+      - config:/etc/gitlab
+      - logs:/var/log/gitlab
+      - data:/var/opt/gitlab
+
+volumes:
+  config:
+  logs:
+  data:

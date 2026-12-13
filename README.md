@@ -5,6 +5,9 @@ The apps listed in innatical Cloud's store.
 - `store.json` lists every app, in the order they're shown.
 - `apps/<id>/compose.yaml` is the Docker Compose file installed for that app.
 - `image` in `store.json` is the app's Docker Hub image. Its versions come from Docker Hub: tags like `1.2.3` or `v1.2` are stable once they're a week old, and tags like `1.3.0-beta.1` or `2.0.0-rc.2` are beta. People get the newest stable version unless they pick another, and are offered updates as new ones appear.
+  - A commit after the version, as in `1.42.2.10156-f737b826c`, is fine.
+  - If every release tag ends in the same word, as in GitLab's `18.6.1-ce.0`, set `"tag_suffix": "-ce"`. Only tags with that ending are read, and a number after it counts as part of the version.
+- Apps with no image of their own on Docker Hub are built from `images/<name>/Dockerfile` and published as `innatical/<name>`, tagged with the Dockerfile's `*_VERSION` argument. Check what you download against a checksum, and give each new version a new tag.
 - `apps/<id>/<icon>` is its icon, a PNG or WebP of up to 256 KB, square and at least 256 by 256 pixels.
 - `icon_style` says how the icon is drawn. With `"full"`, the default, it's the app's own artwork on a plain tile. With `"glyph"`, it's just the app's symbol and the desktop draws it like the OS's own icons, so it fits in:
   - No background and no padding. The desktop draws its own tile and puts the glyph over the middle 60% of it, so let the symbol reach the edges.
@@ -41,6 +44,11 @@ In compose files:
 
 Apps that need to find devices on the home network, like smart home hubs, can set `"home_network": true` and `"web_port"` to the port their web page listens on. They may use `network_mode: host` and don't need `{{port}}`. They're always reachable from the person's home network.
 
+Apps that people outside the home use, or that send a lot of traffic, set `"domain"` so they're reached on a domain of the person's own through their cluster's entry, not through innatical Cloud:
+
+- `"required"` is for apps that only work on a public address, like a blog, a website or team chat. The store asks for a domain and an entry before installing. These apps can use `{{domain}}`, which is replaced with the domain, such as `blog.example.com`.
+- `"optional"` is for apps that work at home but are better with a domain away from it, like media streaming or photo backup. The store offers to add one.
+
 Apps whose web page works inside a frame can set `"embed": true` to open in a window on the desktop instead of a new tab. innatical OS lets the desktop frame them even if the app sends `X-Frame-Options` or `frame-ancestors`, so check that the app works in a frame first.
 
 Apps that stream a screen instead of serving their own page set `"screen"`. They only open from the person's home network, because video can't go through innatical Cloud, and innatical OS signs people in before showing them, so the app shouldn't ask for a password of its own.
@@ -49,6 +57,8 @@ Apps that stream a screen instead of serving their own page set `"screen"`. They
 - `"screen": "windows"` is for apps built on `innatical/xpra`, whose windows open as separate windows on the desktop. Leave out `embed`, and publish the Xpra port, 14500, on `{{port}}`.
 
 Browsers and Electron apps need `shm_size: 1gb`.
+
+Apps without a web page, such as relays that people's apps connect to directly, list the ports they need in `"open_ports"`, such as `[5223]`, and publish each on the same number, like `"5223:5223"`. They don't use `{{port}}`. The store tells people to forward those ports on their router.
 
 ## Settings
 

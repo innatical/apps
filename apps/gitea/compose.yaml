@@ -1,0 +1,18 @@
+services:
+  gitea:
+    image: gitea/gitea:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:3000"
+    environment:
+      TZ: "{{timezone}}"
+      USER_UID: "1000"
+      USER_GID: "1000"
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__service__DISABLE_REGISTRATION: "{{setting:DISABLE_REGISTRATION}}"
+    volumes:
+      - data:/data
+
+volumes:
+  data:

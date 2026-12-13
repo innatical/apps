@@ -1,0 +1,17 @@
+services:
+  plex:
+    image: plexinc/pms-docker:{{version}}
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: "{{timezone}}"
+      PLEX_CLAIM: "{{setting:PLEX_CLAIM}}"
+    volumes:
+      - config:/config
+      - transcode:/transcode
+      - media:/data
+
+volumes:
+  config:
+  transcode:
+  media:

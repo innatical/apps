@@ -1,0 +1,25 @@
+services:
+  pocketbase:
+    image: innatical/pocketbase:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:8080"
+    environment:
+      PB_ENCRYPTION_KEY: "{{secret:ENCRYPTION_KEY}}"
+      PB_ADMIN_EMAIL: "{{setting:ADMIN_EMAIL}}"
+      PB_ADMIN_PASSWORD: "{{setting:ADMIN_PASSWORD}}"
+    ulimits:
+      nofile:
+        soft: 4096
+        hard: 4096
+    volumes:
+      - data:/pb/pb_data
+      - public:/pb/pb_public
+      - hooks:/pb/pb_hooks
+      - migrations:/pb/pb_migrations
+
+volumes:
+  data:
+  public:
+  hooks:
+  migrations:

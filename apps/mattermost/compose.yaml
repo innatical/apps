@@ -1,0 +1,43 @@
+services:
+  mattermost:
+    image: mattermost/mattermost-team-edition:{{version}}
+    restart: unless-stopped
+    ports:
+      - "{{port}}:8065"
+    environment:
+      TZ: "{{timezone}}"
+      MM_SQLSETTINGS_DRIVERNAME: postgres
+      MM_SQLSETTINGS_DATASOURCE: "postgres://mattermost:{{secret:DB_PASSWORD}}@db:5432/mattermost?sslmode=disable&connect_timeout=10"
+      MM_SERVICESETTINGS_SITEURL: "https://{{domain}}"
+      MM_LOGSETTINGS_ENABLEDIAGNOSTICS: "false"
+    volumes:
+      - config:/mattermost/config
+      - data:/mattermost/data
+      - logs:/mattermost/logs
+      - plugins:/mattermost/plugins
+      - client-plugins:/mattermost/client/plugins
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mattermost
+      POSTGRES_PASSWORD: "{{secret:DB_PASSWORD}}"
+      POSTGRES_DB: mattermost
+    healthcheck:
+      test: pg_isready -U mattermost
+      interval: 5s
+      retries: 30
+    volumes:
+      - db:/var/lib/postgresql/data
+
+volumes:
+  config:
+  data:
+  logs:
+  plugins:
+  client-plugins:
+  db:
