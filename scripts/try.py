@@ -1,4 +1,4 @@
-"""Install apps from store.json in Docker the way a server would, and check their web page answers.
+"""Install services from server.json in Docker the way a server would, and check their web page answers.
 
 python3 scripts/try.py [id ...] [--keep]
 """
@@ -134,9 +134,9 @@ def free_port():
         return s.getsockname()[1]
 
 
-def fill(text, app, version, port):
-    values = {s["id"]: s.get("default", "") for s in app.get("settings", [])}
-    for setting in app.get("settings", []):
+def fill(text, service, version, port):
+    values = {s["id"]: s.get("default", "") for s in service.get("settings", [])}
+    for setting in service.get("settings", []):
         if setting.get("required") and not values[setting["id"]]:
             values[setting["id"]] = {"email": "try@example.com", "url": "https://example.com",
                  "text": "try.example.com"}.get(setting.get("kind"), "try-" + secrets.token_hex(8))
@@ -225,28 +225,28 @@ def tcp_answers(port):
         return None
 
 
-def attempt(app, keep):
-    app_id = app["id"]
-    tag = newest_release(app["build"]) if app.get("build") else None
-    if app.get("build"):
+def attempt(service, keep):
+    service_id = service["id"]
+    tag = newest_release(service["build"]) if service.get("build") else None
+    if service.get("build"):
         if not tag:
             return "no stable release on GitHub"
         version = tag
     else:
-        newest = newest_stable(app["image"], app.get("tag_suffix"))
+        newest = newest_stable(service["image"], service.get("tag_suffix"))
         if not newest:
             return "no stable version on Docker Hub"
         _, tag, digest = newest
         version = f"{tag}@{digest}"
-    if app.get("home_network"):
-        return f"{tag}: skipped, home network apps need a Linux host"
+    if service.get("home_network"):
+        return f"{tag}: skipped, home network services need a Linux host"
     port = free_port()
-    template = (ROOT / "apps" / app_id / "compose.yaml").read_text()
-    text = fill(template, app, version, port)
-    project = f"try-{app_id}"
+    template = (ROOT / "services" / service_id / "compose.yaml").read_text()
+    text = fill(template, service, version, port)
+    project = f"try-{service_id}"
     with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False) as file:
         file.write(text)
-    open_ports = app.get("open_ports", [])
+    open_ports = service.get("open_ports", [])
     probe = (lambda: tcp_answers(open_ports[0])) if open_ports and "{{port}}" not in template else (
         lambda: answers(port))
     images = re.findall(r"^\s*image:\s*['\"]?([^'\"\s]+)", text, re.M)
@@ -273,7 +273,7 @@ def attempt(app, keep):
         return f"{tag}: {problem}\n{logs}"
     finally:
         if not keep:
-            built = ["--rmi", "local"] if app.get("build") else []
+            built = ["--rmi", "local"] if service.get("build") else []
             compose(project, file.name, "down", "-v", "--remove-orphans", *built)
             Path(file.name).unlink()
             if new:
@@ -283,21 +283,21 @@ def attempt(app, keep):
 def main():
     keep = "--keep" in sys.argv
     wanted = [a for a in sys.argv[1:] if not a.startswith("--")]
-    apps = json.loads((ROOT / "store.json").read_text())["apps"]
-    apps = [a for a in apps if not wanted or a["id"] in wanted]
+    services = json.loads((ROOT / "server.json").read_text())["services"]
+    services = [s for s in services if not wanted or s["id"] in wanted]
     free = free_space()
     if free is not None and free < 5:
-        print(f"Docker has {free} GB free; apps need room to write, so free some first")
+        print(f"Docker has {free} GB free; services need room to write, so free some first")
         return 1
     failed = 0
-    for app in apps:
+    for service in services:
         try:
-            result = attempt(app, keep)
+            result = attempt(service, keep)
         except Exception as error:
             result = f"failed: {error}"
         ok = ": ok," in result or "skipped" in result
         failed += not ok
-        print(f"{'ok  ' if ok else 'FAIL'} {app['id']}: {result}", flush=True)
+        print(f"{'ok  ' if ok else 'FAIL'} {service['id']}: {result}", flush=True)
     return 1 if failed else 0
 
 

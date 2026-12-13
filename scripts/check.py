@@ -252,7 +252,7 @@ def check_compose(where, text, main, home, open_ports=(), build=None):
         if "dockerfile_inline" not in text or text.count("{{version}}") != 1:
             problem(where, "pass {{version}} once to a dockerfile_inline build as an arg")
     elif f"{main}:{{{{version}}}}" not in text:
-        problem(where, f"use {main}:{{{{version}}}} for the app's image")
+        problem(where, f"use {main}:{{{{version}}}} for the service's image")
     elif text.count("{{version}}") != text.count(f"{main}:{{{{version}}}}"):
         problem(where, f"use {{{{version}}}} only in {main}:{{{{version}}}}")
     for image in IMAGE.findall(text):
@@ -328,84 +328,87 @@ def check_discover(discover, flatpaks):
 
 
 def main():
-    try:
-        index = json.loads((ROOT / "store.json").read_text())
-    except (OSError, ValueError) as error:
-        print(f"store.json: {error}")
-        return 1
+    files = {}
+    for name in ("server.json", "desktop.json"):
+        try:
+            files[name] = json.loads((ROOT / name).read_text())
+        except (OSError, ValueError) as error:
+            print(f"{name}: {error}")
+            return 1
+    server, desktop = files["server.json"], files["desktop.json"]
     seen = set()
-    for app in index.get("apps", []):
-        app_id = app.get("id", "")
-        where = f"apps/{app_id or '?'}"
-        if not ID.match(app_id) or app_id == "local":
+    for service in server.get("services", []):
+        service_id = service.get("id", "")
+        where = f"services/{service_id or '?'}"
+        if not ID.match(service_id) or service_id == "local":
             problem(where, "id must be lowercase letters, numbers and hyphens")
             continue
-        if app_id in seen:
+        if service_id in seen:
             problem(where, "listed twice")
-        seen.add(app_id)
+        seen.add(service_id)
         for field, limit in LIMITS.items():
-            value = str(app.get(field, "")).strip()
+            value = str(service.get(field, "")).strip()
             if not value or len(value) > limit:
                 problem(where, f"{field} is needed, up to {limit} characters")
-        if not isinstance(app.get("embed", False), bool):
+        if not isinstance(service.get("embed", False), bool):
             problem(where, "embed must be true or false")
-        screen = app.get("screen")
+        screen = service.get("screen")
         if screen not in (None, "page", "windows"):
             problem(where, "screen must be page or windows")
-        if screen == "page" and app.get("embed") is not True:
-            problem(where, "screen apps need embed")
-        if screen == "windows" and app.get("embed", False) is not False:
-            problem(where, "windows apps open their own windows instead of a frame, so leave out embed")
-        domain = app.get("domain")
+        if screen == "page" and service.get("embed") is not True:
+            problem(where, "screen services need embed")
+        if screen == "windows" and service.get("embed", False) is not False:
+            problem(where, "windows services open their own windows instead of a frame, so leave out embed")
+        domain = service.get("domain")
         if domain not in (None, "required", "optional"):
             problem(where, "domain must be required or optional")
-        if domain == "required" and app.get("home_network"):
-            problem(where, "home network apps can't need a domain")
-        if len(app.get("description", "")) > 2000:
+        if domain == "required" and service.get("home_network"):
+            problem(where, "home network services can't need a domain")
+        if len(service.get("description", "")) > 2000:
             problem(where, "description is longer than 2000 characters")
-        website = app.get("website")
+        website = service.get("website")
         if website and not website.startswith("https://"):
             problem(where, "website must start with https://")
-        icon = app.get("icon", "")
-        icon_path = ROOT / "apps" / app_id / icon
+        icon = service.get("icon", "")
+        icon_path = ROOT / "services" / service_id / icon
         if "/" in icon or Path(icon).suffix not in ICONS:
-            problem(where, "icon must be a png or webp file in the app's folder")
+            problem(where, "icon must be a png or webp file in the service's folder")
         elif not icon_path.is_file():
             problem(where, f"{icon} is missing")
         elif icon_path.stat().st_size > 256 * 1024:
             problem(where, f"{icon} is bigger than 256 KB")
-        style = app.get("icon_style")
+        style = service.get("icon_style")
         if style is not None and style not in ("glyph", "full"):
             problem(where, "icon_style must be glyph or full")
-        hue = app.get("hue")
+        hue = service.get("hue")
         if hue is not None and not (isinstance(hue, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", hue)):
             problem(where, "hue must be a colour like #f59e0b")
-        compose = ROOT / "apps" / app_id / "compose.yaml"
+        compose = ROOT / "services" / service_id / "compose.yaml"
         if not compose.is_file():
             problem(where, "compose.yaml is missing")
         elif compose.stat().st_size > 64 * 1024:
             problem(where, "compose.yaml is bigger than 64 KB")
         else:
-            home = app.get("home_network") is True
-            if home and not isinstance(app.get("web_port"), int):
-                problem(where, "home_network apps need a web_port")
+            home = service.get("home_network") is True
+            if home and not isinstance(service.get("web_port"), int):
+                problem(where, "home_network services need a web_port")
             text = compose.read_text()
-            check_settings(where, app.get("settings", []), text)
+            check_settings(where, service.get("settings", []), text)
             if "{{domain}}" in text and domain != "required":
-                problem(where, "only apps whose domain is required can use {{domain}}")
-            open_ports = app.get("open_ports", [])
+                problem(where, "only services whose domain is required can use {{domain}}")
+            open_ports = service.get("open_ports", [])
             if not (isinstance(open_ports, list) and len(open_ports) <= 10
                     and all(isinstance(p, int) and 0 < p < 65536 for p in open_ports)):
                 problem(where, "open_ports must be a list of up to 10 port numbers")
                 open_ports = []
-            check_compose(f"{where}/compose.yaml", text, app.get("image", ""), home, open_ports,
-                          app.get("build"))
-        image = app.get("image", "")
-        suffix = app.get("tag_suffix")
+            check_compose(f"{where}/compose.yaml", text, service.get("image", ""), home, open_ports,
+                          service.get("build"))
+        image = service.get("image", "")
+        suffix = service.get("tag_suffix")
         if suffix is not None and not (isinstance(suffix, str) and SUFFIX.match(suffix)):
             problem(where, "tag_suffix must be - and lowercase letters, like -ce")
             suffix = None
-        build = app.get("build")
+        build = service.get("build")
         if build is not None:
             if image or not (isinstance(build, str) and REPO.match(build)):
                 problem(where, "build must be a GitHub repository like owner/app, without an image")
@@ -420,7 +423,7 @@ def main():
             if missing:
                 problem(where, f"{image} {missing}")
     flatpaks = set()
-    for pick in index.get("linux", []):
+    for pick in desktop.get("linux", []):
         flatpak = pick.get("flatpak", "")
         where = f"linux {flatpak or '?'}"
         if not FLATPAK.match(flatpak):
@@ -439,13 +442,13 @@ def main():
             problem(where, f"use {key}")
         if FLATPAK.match(flatpak) and not on_flathub(flatpak):
             problem(where, "isn't on Flathub")
-    check_discover(index.get("linux_discover"), flatpaks)
-    for folder in (ROOT / "apps").iterdir():
+    check_discover(desktop.get("linux_discover"), flatpaks)
+    for folder in (ROOT / "services").iterdir():
         if folder.is_dir() and folder.name not in seen:
-            problem(f"apps/{folder.name}", "isn't listed in store.json")
+            problem(f"services/{folder.name}", "isn't listed in server.json")
     for line in problems:
         print(line)
-    print(f"{len(seen)} apps, {len(flatpaks)} Linux apps, {len(problems)} problems")
+    print(f"{len(seen)} services, {len(flatpaks)} Linux apps, {len(problems)} problems")
     return 1 if problems else 0
 
 
