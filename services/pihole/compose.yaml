@@ -1,0 +1,23 @@
+services:
+  pihole:
+    image: pihole/pihole:{{version}}
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: "{{timezone}}"
+      FTLCONF_webserver_api_password: "{{setting:PASSWORD}}"
+      FTLCONF_dns_upstreams: "{{setting:UPSTREAMS}}"
+      FTLCONF_webserver_port: "8053"
+      FTLCONF_webserver_paths_webroot: /var/www/html/admin
+      FTLCONF_webserver_paths_webhome: /
+      # systemd-resolved holds 127.0.0.53:53, so bind each address instead of the wildcard
+      FTLCONF_dns_listeningMode: LOCAL
+      FTLCONF_misc_dnsmasq_lines: bind-dynamic
+      FTLCONF_ntp_ipv4_active: "false"
+      FTLCONF_ntp_ipv6_active: "false"
+      FTLCONF_ntp_sync_active: "false"
+    volumes:
+      - config:/etc/pihole
+
+volumes:
+  config:

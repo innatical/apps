@@ -41,6 +41,50 @@
       "image": "louislam/uptime-kuma"
     },
     {
+      "id": "pihole",
+      "name": "Pi-hole",
+      "tagline": "Block ads on every device at home",
+      "description": "Stop ads and trackers on phones, laptops, TVs and everything else on your network, without installing anything on them. Once it's running, set your router's DNS server to this server's address. Pi-hole answers devices on your home network only.",
+      "category": "Security",
+      "website": "https://pi-hole.net",
+      "icon": "icon.png",
+      "icon_style": "glyph",
+      "hue": "#96060c",
+      "image": "pihole/pihole",
+      "home_network": true,
+      "web_port": 8053,
+      "settings": [
+        {
+          "id": "PASSWORD",
+          "name": "Password",
+          "description": "You'll type this to open the dashboard.",
+          "kind": "password",
+          "required": true
+        },
+        {
+          "id": "UPSTREAMS",
+          "name": "Look up other sites with",
+          "description": "Where Pi-hole sends the requests it doesn't block.",
+          "kind": "choice",
+          "default": "9.9.9.9;149.112.112.112",
+          "choices": [
+            {
+              "value": "9.9.9.9;149.112.112.112",
+              "label": "Quad9, which also blocks malware"
+            },
+            {
+              "value": "1.1.1.1;1.0.0.1",
+              "label": "Cloudflare"
+            },
+            {
+              "value": "8.8.8.8;8.8.4.4",
+              "label": "Google"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "vaultwarden",
       "name": "Vaultwarden",
       "tagline": "Your own password manager",
