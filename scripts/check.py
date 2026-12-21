@@ -139,7 +139,7 @@ REPO = re.compile(r"^[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}$")
 
 def has_releases(repo):
     request = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=30",
-                                     headers={"User-Agent": "innatical-store-check"})
+                                     headers={"User-Agent": "innos-store-check"})
     try:
         with urllib.request.urlopen(request, timeout=20) as reply:
             releases = json.load(reply)

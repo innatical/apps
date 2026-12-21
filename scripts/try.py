@@ -198,7 +198,7 @@ def free_space():
 
 def newest_release(repo):
     request = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=100",
-                                     headers={"User-Agent": "innatical-store-try"})
+                                     headers={"User-Agent": "innos-store-try"})
     with urllib.request.urlopen(request, timeout=20) as reply:
         releases = json.load(reply)
     settled = datetime.now(timezone.utc) - SETTLE

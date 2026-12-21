@@ -1,6 +1,6 @@
-# innatical store
+# innaticalCloud store
 
-The services and apps listed in innatical Cloud's store. Services run on innatical OS servers, and apps run on computers with innatical OS's desktop.
+The services and apps listed in innaticalCloud's store. Services run on innaticalOS servers, and apps run on computers with innaticalOS's desktop.
 
 ## Services
 
@@ -29,14 +29,14 @@ In compose files:
 
 Services that need to find devices on the home network, like smart home hubs, can set `"home_network": true` and `"web_port"` to the port their web page listens on. They may use `network_mode: host` and don't need `{{port}}`. They're always reachable from the person's home network.
 
-Services that people outside the home use, or that send a lot of traffic, set `"domain"` so they're reached on a domain of the person's own through their cluster's entry, not through innatical Cloud:
+Services that people outside the home use, or that send a lot of traffic, set `"domain"` so they're reached on a domain of the person's own through their cluster's entry, not through innaticalCloud:
 
 - `"required"` is for services that only work on a public address, like a blog, a website or team chat. The store asks for a domain and an entry before installing. These services can use `{{domain}}`, which is replaced with the domain, such as `blog.example.com`.
 - `"optional"` is for services that work at home but are better with a domain away from it, like media streaming or photo backup. The store offers to add one.
 
-Services whose web page works inside a frame can set `"embed": true` to open in a window on the desktop instead of a new tab. innatical OS lets the desktop frame them even if the service sends `X-Frame-Options` or `frame-ancestors`, so check that the service works in a frame first.
+Services whose web page works inside a frame can set `"embed": true` to open in a window on the desktop instead of a new tab. innaticalOS lets the desktop frame them even if the service sends `X-Frame-Options` or `frame-ancestors`, so check that the service works in a frame first.
 
-Services that stream a screen instead of serving their own page set `"screen"`. They only open from the person's home network, because video can't go through innatical Cloud, and innatical OS signs people in before showing them, so the service shouldn't ask for a password of its own.
+Services that stream a screen instead of serving their own page set `"screen"`. They only open from the person's home network, because video can't go through innaticalCloud, and innaticalOS signs people in before showing them, so the service shouldn't ask for a password of its own.
 
 - `"screen": "page"` is for images like [LinuxServer's](https://docs.linuxserver.io/images/docker-firefox/) that show a whole desktop in a web page. It needs `"embed": true`, and the service should publish its plain HTTP port, such as 3000, on `{{port}}`.
 - `"screen": "windows"` is for services built on `innatical/xpra`, whose windows open as separate windows on the desktop. Leave out `embed`, and publish the Xpra port, 14500, on `{{port}}`.
@@ -72,7 +72,7 @@ Use named volumes, not folders, so removing a service can keep its data. Pin any
 
 ## Apps
 
-`linux` in `desktop.json` lists Linux desktop apps for computers running innatical OS's desktop. Each is a [Flathub](https://flathub.org) app, installed with Flatpak:
+`linux` in `desktop.json` lists Linux desktop apps for computers running innaticalOS's desktop. Each is a [Flathub](https://flathub.org) app, installed with Flatpak:
 
 ```json
 { "flatpak": "org.mozilla.firefox", "category": "Internet" }
