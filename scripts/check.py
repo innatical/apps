@@ -5,6 +5,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
 ID = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
@@ -165,6 +167,7 @@ def problem(where, text):
     problems.append(f"{where}: {text}")
 
 
+SHAPES = {"svg", "g", "defs", "path", "circle", "ellipse", "rect", "polygon", "linearGradient", "radialGradient", "stop"}
 KINDS = {"text", "email", "url", "password", "number", "switch", "choice"}
 SETTING_ID = re.compile(r"^[A-Z0-9_]{1,64}$")
 SETTING_USE = re.compile(r"\{\{setting:([^}]*)\}\}")
@@ -287,25 +290,169 @@ def check_text(where, value, limit):
         problem(where, f"must be text of at most {limit} characters")
 
 
+def check_art(where, folder):
+    for name in ("tile.svg", "glyph.svg"):
+        path = folder / name
+        if not path.is_file():
+            problem(where, f"{path.relative_to(ROOT)} is missing")
+            continue
+        if path.stat().st_size > 32 * 1024:
+            problem(where, f"{name} is bigger than 32 KB")
+        try:
+            svg = ElementTree.parse(path).getroot()
+        except ElementTree.ParseError as error:
+            problem(where, f"{name} isn't an SVG: {error}")
+            continue
+        box = svg.get("viewBox", "").split()
+        if len(box) != 4 or box[2] != box[3]:
+            problem(where, f"{name} needs a square viewBox")
+        for node in svg.iter():
+            tag = node.tag.rsplit("}", 1)[-1]
+            if tag not in SHAPES:
+                problem(where, f"{name} can't use <{tag}>")
+            for key, value in node.attrib.items():
+                if key.rsplit("}", 1)[-1] == "href" or re.search(r"url\((?!#)", value):
+                    problem(where, f"{name} can't load anything from outside it")
+
+
+ARCHES = {"x86_64", "aarch64"}
+REQUIRED = {"id", "name", "category", "tagline", "description", "developer", "website", "source"}
+PACKAGE_PROGRAM = re.compile(r"/(usr|opt)(/(?!\.{1,2}(/|$))[^/\x00-\x1f\x7f]+)+")
+APT = re.compile(r"https://[^\s]+ [\w.-]+ [\w.-]+", re.ASCII)
+SERVICE_PROGRAM = re.compile(r"[\w+-][\w.+-]*(/[\w+-][\w.+-]*)*", re.ASCII)
+RELEASE_LIMITS = {**LIMITS, "description": 2000, "developer": 80}
+
+
+MIME = re.compile(r"x-scheme-handler/[a-z][a-z0-9+.-]*|(?!x-scheme-handler)[a-z0-9-]+/[a-z0-9][a-z0-9.+-]*")
+
+
+def host(url):
+    parts = urlsplit(url) if isinstance(url, str) else urlsplit("")
+    return parts.hostname.removeprefix("www.") if parts.scheme == "https" and parts.hostname else None
+
+
+def check_release(where, folder, app):
+    source = app["source"]
+    try:
+        release = json.loads((folder / "release.json").read_text())
+        files = release["files"]
+        check_text(f"{where} version", release["version"], 40)
+    except (OSError, ValueError, KeyError) as error:
+        problem(where, f"run scripts/update.py: {error}")
+        return
+    if set(files) != set(source) - {"github", "apt"}:
+        problem(where, "release.json has other computers than source. Run scripts/update.py")
+    for arch, file in files.items():
+        url, site = file.get("url", ""), host(app["website"])
+        if "github" in source:
+            theirs = url.startswith(f"https://github.com/{source['github']}/releases/download/")
+        else:
+            theirs = site and (host(url) == site or (host(url) or "").endswith(f".{site}"))
+        if url.endswith(".deb") != ("program" in app):
+            problem(where, f"{arch}: a .deb needs a program, and only a .deb can have one")
+        if not theirs:
+            problem(where, f"{arch} has to be downloaded from the developer")
+        elif not re.fullmatch(r"[0-9a-f]{64}", file.get("sha256", "")) or not isinstance(file.get("size"), int):
+            problem(where, f"{arch} needs a sha256 and a size")
+        else:
+            request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "innatical-apps"})
+            try:
+                with urllib.request.urlopen(request, timeout=20) as response:
+                    if int(response.headers["Content-Length"]) != file["size"]:
+                        problem(where, f"{url} isn't the size it was")
+            except (OSError, TypeError, ValueError) as error:
+                problem(where, f"{url} can't be downloaded: {error}")
+
+
+def check_service(where, service):
+    if not isinstance(service, dict):
+        problem(where, "service must be an object")
+        return
+    program, args, powers = service.get("program"), service.get("args", []), service.get("powers")
+    for key in sorted(set(service) - {"program", "args", "powers"}):
+        problem(where, f"service can't use {key}")
+    if not isinstance(program, str) or len(program) > 200 or not SERVICE_PROGRAM.fullmatch(program):
+        problem(where, "service program must be a path inside the AppImage or package, like usr/bin/acmed")
+    if not isinstance(args, list) or len(args) > 20 or not all(isinstance(a, str) and len(a) <= 200 and a.isprintable() for a in args):
+        problem(where, "service args must be up to 20 short strings")
+    if powers not in (["background"], ["background", "network"]):
+        problem(where, 'service powers must be ["background"] or ["background", "network"]')
+
+
+def check_download(app, taken):
+    app_id = app.get("id", "")
+    where = f"downloads/{app_id or '?'}"
+    if not FLATPAK.match(app_id):
+        problem(where, "id must look like com.acme.editor")
+        return
+    if app_id in taken:
+        problem(where, "is listed twice")
+    for key in sorted(set(app) - REQUIRED - {"license", "art", "screenshots", "window", "mime", "service", "program"}):
+        problem(where, f"use {key}")
+    if missing := sorted(REQUIRED - set(app)):
+        problem(where, f"needs {', '.join(missing)}")
+        return
+    for field, limit in RELEASE_LIMITS.items():
+        check_text(f"{where} {field}", app[field], limit)
+    if not host(app["website"]):
+        problem(where, "website must start with https://")
+    source = app["source"]
+    arches = set(source) - {"github", "apt"}
+    if not arches or not arches <= ARCHES:
+        problem(where, "source needs x86_64, aarch64 or both")
+    if "github" in source and not REPO.match(source["github"]):
+        problem(where, "github must be a repository like acme/editor")
+    if "apt" in source and ("github" in source or not APT.fullmatch(source["apt"])):
+        problem(where, "apt must be a repository like https://acme.com/apt stable main, without github")
+    program = app.get("program")
+    if program is not None and not (isinstance(program, str) and len(program) <= 200 and PACKAGE_PROGRAM.fullmatch(program)):
+        problem(where, "program must be where the package puts it, like /usr/lib/acme/acme")
+    folder = ROOT / "downloads" / app_id
+    mime = app.get("mime", [])
+    if not isinstance(mime, list) or not all(isinstance(m, str) and MIME.fullmatch(m) for m in mime):
+        problem(where, "mime must be a list like text/markdown or x-scheme-handler/acme, in lowercase")
+    screenshots = app.get("screenshots", [])
+    if len(screenshots) > 4:
+        problem(where, "has room for 4 screenshots")
+    for name, limit in [("icon.png", 256 * 1024), *((s, 2 * 1024 * 1024) for s in screenshots)]:
+        if "/" in name or Path(name).suffix not in ICONS or not (folder / name).is_file():
+            problem(where, f"{name} must be a png or webp file in the app's folder")
+        elif (folder / name).stat().st_size > limit:
+            problem(where, f"{name} is bigger than {limit // 1024} KB")
+    if app.get("art") is True:
+        check_art(where, ROOT / "icons" / app_id)
+    if "service" in app:
+        check_service(where, app["service"])
+    check_release(where, folder, app)
+
+
 def check_listed(where, flatpak, flatpaks):
     if flatpak not in flatpaks:
         problem(where, f"{flatpak} isn't in linux")
 
 
-def check_discover(discover, flatpaks):
+def check_feature(where, feature, flatpaks):
+    check_listed(where, feature.get("flatpak"), flatpaks)
+    for field, limit in {"kicker": 30, "headline": 40, "blurb": 160}.items():
+        check_text(f"{where} {field}", feature.get(field), limit)
+
+
+def check_discover(discover, flatpaks, categories):
     if discover is None:
         return
     where = "linux_discover"
     if not isinstance(discover, dict):
         problem(where, "must be an object")
         return
-    for key in sorted(set(discover) - {"feature", "spotlights", "collections", "start"}):
+    for key in sorted(set(discover) - {"feature", "categories", "spotlights", "collections", "start"}):
         problem(where, f"use {key}")
     feature = discover.get("feature")
     if feature is not None:
-        check_listed(f"{where} feature", feature.get("flatpak"), flatpaks)
-        for field, limit in {"kicker": 30, "headline": 40, "blurb": 160}.items():
-            check_text(f"{where} feature {field}", feature.get(field), limit)
+        check_feature(f"{where} feature", feature, flatpaks)
+    for category, feature in discover.get("categories", {}).items():
+        check_feature(f"{where} {category}", feature, flatpaks)
+        if categories.get(feature.get("flatpak")) != category:
+            problem(f"{where} {category}", "must feature an app from the category")
     spotlights = discover.get("spotlights", [])
     if len(spotlights) > 2:
         problem(where, "has room for 2 spotlights")
@@ -382,7 +529,7 @@ def main():
             problem(where, "icon_style must be glyph or full")
         hue = service.get("hue")
         if hue is not None and not (isinstance(hue, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", hue)):
-            problem(where, "hue must be a colour like #f59e0b")
+            problem(where, "hue must be a color like #f59e0b")
         compose = ROOT / "services" / service_id / "compose.yaml"
         if not compose.is_file():
             problem(where, "compose.yaml is missing")
@@ -422,7 +569,7 @@ def main():
             missing = has_versions(image, suffix)
             if missing:
                 problem(where, f"{image} {missing}")
-    flatpaks = set()
+    flatpaks, drawn = set(), set()
     for pick in desktop.get("linux", []):
         flatpak = pick.get("flatpak", "")
         where = f"linux {flatpak or '?'}"
@@ -437,15 +584,35 @@ def main():
                 problem(where, "needs a category")
             if value is not None and (not isinstance(value, str) or len(value) > limit):
                 problem(where, f"{field} must be at most {limit} characters")
-        unknown_keys = set(pick) - {"flatpak", "category", "name", "tagline", "description"}
+        unknown_keys = set(pick) - {"flatpak", "category", "name", "tagline", "description", "art"}
         for key in sorted(unknown_keys):
             problem(where, f"use {key}")
+        art = pick.get("art", False)
+        if not isinstance(art, bool):
+            problem(where, "art must be true or false")
+        elif art and FLATPAK.match(flatpak):
+            check_art(where, ROOT / "icons" / flatpak)
+            drawn.add(flatpak)
         if FLATPAK.match(flatpak) and not on_flathub(flatpak):
             problem(where, "isn't on Flathub")
-    check_discover(desktop.get("linux_discover"), flatpaks)
+    downloads = desktop.get("downloads", [])
+    for app in downloads:
+        check_download(app, flatpaks)
+        flatpaks.add(app.get("id"))
+        if app.get("art") is True:
+            drawn.add(app.get("id"))
+    categories = {app.get("flatpak") or app.get("id"): app.get("category")
+                  for app in desktop.get("linux", []) + downloads}
+    check_discover(desktop.get("linux_discover"), flatpaks, categories)
     for folder in (ROOT / "services").iterdir():
         if folder.is_dir() and folder.name not in seen:
             problem(f"services/{folder.name}", "isn't listed in server.json")
+    for folder in (ROOT / "downloads").iterdir():
+        if folder.is_dir() and folder.name not in {app.get("id") for app in downloads}:
+            problem(f"downloads/{folder.name}", "isn't listed in desktop.json")
+    for folder in (ROOT / "icons").iterdir():
+        if folder.is_dir() and folder.name not in drawn:
+            problem(f"icons/{folder.name}", 'needs "art": true on its app in desktop.json')
     for line in problems:
         print(line)
     print(f"{len(seen)} services, {len(flatpaks)} Linux apps, {len(problems)} problems")

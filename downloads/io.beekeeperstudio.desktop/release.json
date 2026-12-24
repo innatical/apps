@@ -1,0 +1,10 @@
+{
+  "version": "6.3.6",
+  "files": {
+    "x86_64": {
+      "url": "https://github.com/beekeeper-studio/beekeeper-studio/releases/download/v6.3.6/Beekeeper-Studio-6.3.6.AppImage",
+      "sha256": "23dc365cdcba3d073986e71bf171970e0c2666aaa74dccfd2ac3ef7f5b4a1676",
+      "size": 364272917
+    }
+  }
+}

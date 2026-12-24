@@ -1,0 +1,10 @@
+{
+  "version": "1.19.0",
+  "files": {
+    "x86_64": {
+      "url": "https://github.com/RSSNext/Folo/releases/download/desktop/v1.19.0/Folo-1.19.0-linux-x64.AppImage",
+      "sha256": "dd5ed1942af17ca178044a5e0baf130a48ddf8e27611d5487fad237743fad4f2",
+      "size": 139931074
+    }
+  }
+}

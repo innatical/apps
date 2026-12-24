@@ -1,0 +1,15 @@
+{
+  "version": "3.14.1",
+  "files": {
+    "aarch64": {
+      "url": "https://github.com/wealthfolio/wealthfolio/releases/download/v3.14.1/Wealthfolio_3.14.1_aarch64.AppImage",
+      "sha256": "e8bd41a015d4508191a8d0cf4d7a7f602e3b487e31a5ccb7addaed9ec2de0939",
+      "size": 147540488
+    },
+    "x86_64": {
+      "url": "https://github.com/wealthfolio/wealthfolio/releases/download/v3.14.1/Wealthfolio_3.14.1_amd64.AppImage",
+      "sha256": "c339c2f6e6140b3789ba383db01f78ce6701c0ef7072d0fbc5dc80321b65dfc8",
+      "size": 148101624
+    }
+  }
+}

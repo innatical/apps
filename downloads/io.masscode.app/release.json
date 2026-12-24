@@ -1,0 +1,10 @@
+{
+  "version": "6.5.1",
+  "files": {
+    "x86_64": {
+      "url": "https://github.com/massCodeIO/massCode/releases/download/v6.5.1/massCode-6.5.1.AppImage",
+      "sha256": "005e23247048b91b0f5a9a3ece2b637213103c510d5154b1b44fda1e07b1a856",
+      "size": 296449340
+    }
+  }
+}

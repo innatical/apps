@@ -1,0 +1,15 @@
+{
+  "version": "1.28.0",
+  "files": {
+    "aarch64": {
+      "url": "https://github.com/tldraw/tldraw-office/releases/download/v1.28.0/tldraw-office-linux-arm64.AppImage",
+      "sha256": "b593f8f330833ff2a81c1b3650cb20b516c5cef6839c1f8528a267ac8650e981",
+      "size": 132856688
+    },
+    "x86_64": {
+      "url": "https://github.com/tldraw/tldraw-office/releases/download/v1.28.0/tldraw-office-linux-x86_64.AppImage",
+      "sha256": "fffca0bb0364aee5a60ce0b46e560d463e1ff8178bd55fe1879bd84cefd65ec5",
+      "size": 134087739
+    }
+  }
+}

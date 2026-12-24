@@ -13,8 +13,8 @@ The services and apps listed in innaticalCloud's store. Services run on innatica
 - `services/<id>/<icon>` is its icon, a PNG or WebP of up to 256 KB, square and at least 256 by 256 pixels.
 - `icon_style` says how the icon is drawn. With `"full"`, the default, it's the service's own artwork on a plain tile. With `"glyph"`, it's just the service's symbol and the desktop draws it like the OS's own icons, so it fits in:
   - No background and no padding. The desktop draws its own tile and puts the glyph over the middle 60% of it, so let the symbol reach the edges.
-  - Only its transparency is used, never its colours: solid parts get the full tone and see-through parts a softer one, so draw a second tone at about 40% opacity.
-  - It's coloured with the person's accent colour with the default icons, and with `hue`, a colour like `#ff7139`, with the colourful ones.
+  - Only its transparency is used, never its colors: solid parts get the full tone and see-through parts a softer one, so draw a second tone at about 40% opacity.
+  - It's colored with the person's accent color with the default icons, and with `hue`, a color like `#ff7139`, with the colorful ones. The store always shows the colorful one.
 
   [Simple Icons](https://simpleicons.org) has glyphs for many services.
 
@@ -80,9 +80,67 @@ Use named volumes, not folders, so removing a service can keep its data. Pin any
 
 Its name, tagline (Flathub's summary), description, icon and website come from Flathub. Set `name`, `tagline` or `description` to write our own instead. These are our picks; people can also search all of Flathub from the store.
 
-`linux_discover` in `desktop.json` lays out the store's Discover page, using apps from `linux`:
+### Straight from the developer
+
+`downloads` in `desktop.json` lists apps that aren't on Flathub but whose developer publishes an AppImage or a Debian package. Computers download it from the developer, never from us, and only accept the exact file `release.json` describes. These apps always run confined, as [App permissions](https://github.com/innatical/os/blob/main/docs/development/permissions.md) describes.
+
+```json
+{
+  "id": "com.acme.editor",
+  "name": "Acme Editor",
+  "category": "Work",
+  "tagline": "Write anything",
+  "description": "What it does, in a paragraph or two.",
+  "developer": "Acme",
+  "website": "https://acme.com",
+  "source": { "github": "acme/editor", "x86_64": "Editor-*-x86_64.AppImage" }
+}
+```
+
+- `id` is the developer's own ID for the app, usually its domain backwards. People's files and permissions belong to it, so it can never change.
+- `source` says where new versions come from. With `github`, each computer type has the name of its file in the latest release, where `*` stands for anything. Without it, each has a link on the developer's own site that always leads to the newest file, whose name has the version in it. With `apt`, like `https://acme.com/apt stable main`, each has the name of its package in the developer's own repository.
+- `program` is what starts the app, like `/usr/lib/acme/acme`. A `.deb` needs it, and an AppImage can't have it. The package's `.desktop` file runs it, often through a link in `/usr/bin`.
+- `window` is what the app's windows call themselves, if that isn't the `id`. It's often `StartupWMClass` in the app's `.desktop` file.
+- `mime` lists the kinds of files it opens, like `text/markdown`, and the links it opens, like `x-scheme-handler/acme` for `acme:` ones. Include the link it uses to finish signing in through the browser. It's usually in `MimeType` in the app's `.desktop` file. An app that can open web or mail links only gets them once the person makes it their default.
+- `service` is a part of the app that has to run for everyone on the computer, even when the app is closed. See [Services in apps](#services-in-apps).
+- `license`, `art` and `screenshots`, up to 4 images in the app's folder, are optional.
+
+`downloads/<id>` has `icon.png`, and `release.json`, which `scripts/update.py` writes. That script runs every six hours and commits new versions, so don't edit `release.json` by hand.
+
+Only the files a `.deb` has for `/usr` and `/opt` are used. Its install scripts never run, and neither is anything it depends on installed, so the app has to work with the libraries innaticalOS comes with. Use the AppImage if there's one too.
+
+An app only belongs here if it works confined. It can't use X11, the camera, the microphone or the keyring, and it can only have a system service as described below.
+
+### Services in apps
+
+Some apps, like VPNs, come with a program that runs all the time. Nothing from the store can add one to the system, so the listing names it instead:
+
+```json
+"service": {
+  "program": "usr/bin/acmed",
+  "args": ["--socket", "/run/innos/service/acmed.sock"],
+  "powers": ["background", "network"]
+}
+```
+
+- `program` is where it is inside the AppImage or `.deb`, and `args` is what it's started with.
+- `powers` has to include `background`, which lets it run when the app is closed. `network` also lets it make a network interface and change the computer's routes, DNS and firewall, so it's only for VPNs and firewalls. There are no other powers.
+
+The service only runs once an administrator allows it, so the app has to open without it and say what's missing. Put its socket in `/run/innos/service`, which it shares with its app. [Services in apps](https://github.com/innatical/os/blob/main/docs/development/app-services.md) covers what it can reach, where it keeps its data and what happens when an update asks for more.
+
+### Icons
+
+Flathub's icons come in every shape, so many of them end up as a small logo on a plain tile. `icons/<flatpak>` has our own drawings of the ones that suit a full tile. Set `"art": true` on the app to use them. Both files are needed:
+
+- `tile.svg` is the whole icon, drawn to the edges of a 64 by 64 square with the app's own background. The desktop cuts it to its tile shape and adds the shadow, so leave out rounded corners and borders, and keep the symbol within the middle 65% or so. The store always shows this one.
+- `glyph.svg` is only the symbol, with no background or padding, following the same rules as a service's `"glyph"` icon. The desktop draws it in the person's accent color with the default icons, and uses `tile.svg` with the vivid ones.
+
+Only draw an icon when the app's own one already has a background to fill the tile with. Artwork that stands by itself, like Firefox's fox or VLC's cone, stays as Flathub has it. Keep to the app's own colors and shapes. Files are up to 32 KB, with a square `viewBox` and only shapes and gradients.
+
+`linux_discover` in `desktop.json` lays out the store's Discover page, using apps from `linux` and `downloads`:
 
 - `feature`: the big card, with a `kicker` (up to 30 characters), `headline` (40) and `blurb` (160). Its first Flathub screenshot is shown beside them.
+- `categories`: the big card on each category's page, by category name, with the same fields. The app must be in that category. Without one, the category's first app is shown.
 - `spotlights`: up to 2 small cards, each an app and a `kicker`.
 - `collections`: up to 4, each a `title` and 2 to 12 `flatpaks`.
 - `start`: apps for the "Start here" list below.

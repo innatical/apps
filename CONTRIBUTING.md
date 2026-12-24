@@ -17,3 +17,7 @@ A service should:
 # Adding an app
 
 Add the Flathub app to `linux` in `desktop.json`, run `python3 scripts/check.py`, and open a pull request. See the README for the format.
+
+If it isn't on Flathub but its developer publishes an AppImage or a `.deb`, add it to `downloads` instead with an icon in `downloads/<id>`, and run `python3 scripts/update.py` first. Try it on a computer running innaticalOS before you open the pull request.
+
+If its icon has a solid background, you can draw it a full tile in `icons/<flatpak>` too, which the README explains.

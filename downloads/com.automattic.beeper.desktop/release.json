@@ -1,0 +1,15 @@
+{
+  "version": "4.3.462",
+  "files": {
+    "aarch64": {
+      "url": "https://beeper-desktop.download.beeper.com/builds/Beeper-4.3.462-arm64.AppImage",
+      "sha256": "58cc23fa53b31deef8307df2e656d0b514a084e6c93db9cb0bac0c0839a4c5fa",
+      "size": 173474461
+    },
+    "x86_64": {
+      "url": "https://beeper-desktop.download.beeper.com/builds/Beeper-4.3.462-x86_64.AppImage",
+      "sha256": "74112295a9ab83a956efc5613cc52e9431a5dd11ac3ad229f7fc26732ae1e12e",
+      "size": 182020475
+    }
+  }
+}

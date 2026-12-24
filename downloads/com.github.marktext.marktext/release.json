@@ -1,0 +1,10 @@
+{
+  "version": "0.24.0",
+  "files": {
+    "x86_64": {
+      "url": "https://github.com/marktext/marktext/releases/download/v0.24.0/marktext-linux-0.24.0.AppImage",
+      "sha256": "3a2dfa5f7ef081733fefd63c57dfea8407100e2d1f32413a94c3e3d7118b25db",
+      "size": 177672554
+    }
+  }
+}

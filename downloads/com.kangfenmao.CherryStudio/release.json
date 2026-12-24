@@ -1,0 +1,15 @@
+{
+  "version": "2.2.11",
+  "files": {
+    "aarch64": {
+      "url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.11/Cherry-Studio-2.2.11-linux-arm64.AppImage",
+      "sha256": "71101f8da64a845264067be2db9788e5ebc9c8c2e5057091d5f031082a4400b5",
+      "size": 329176977
+    },
+    "x86_64": {
+      "url": "https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.11/Cherry-Studio-2.2.11-linux-x64.AppImage",
+      "sha256": "4c399f36c79060d24b32190a08c067fe3043a5981561165c07db6c47cd6294d9",
+      "size": 332230882
+    }
+  }
+}

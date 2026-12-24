@@ -1,0 +1,10 @@
+{
+  "version": "0.27.4",
+  "files": {
+    "x86_64": {
+      "url": "https://github.com/toeverything/AFFiNE/releases/download/v0.27.4/affine-0.27.4-stable-linux-x64.appimage",
+      "sha256": "102ff093ea3af7067893e76ae85b8a5d5818aa92c8785d399312bd8f468f5cac",
+      "size": 191867384
+    }
+  }
+}

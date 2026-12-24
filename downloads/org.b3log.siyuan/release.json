@@ -1,0 +1,15 @@
+{
+  "version": "3.9.0",
+  "files": {
+    "aarch64": {
+      "url": "https://github.com/siyuan-note/siyuan/releases/download/v3.9.0/siyuan-3.9.0-linux-arm64.AppImage",
+      "sha256": "42adeebe9e320f5ec496636415c6f35a1eed53a00611bde6da05d7982514d181",
+      "size": 286985686
+    },
+    "x86_64": {
+      "url": "https://github.com/siyuan-note/siyuan/releases/download/v3.9.0/siyuan-3.9.0-linux.AppImage",
+      "sha256": "2c6848d0c22c3a1f0fe32eb6e0853616c3812bba2dcedba48768c69f3425d82c",
+      "size": 289006642
+    }
+  }
+}
