@@ -603,6 +603,15 @@ def main():
             drawn.add(app.get("id"))
     categories = {app.get("flatpak") or app.get("id"): app.get("category")
                   for app in desktop.get("linux", []) + downloads}
+    for app, colors in desktop.get("backgrounds", {}).items():
+        where = f"backgrounds {app}"
+        if app not in flatpaks:
+            problem(where, "isn't a listed app")
+        elif app in drawn:
+            problem(where, "isn't used, because its tile.svg has its own")
+        if not (isinstance(colors, list) and len(colors) == 2
+                and all(isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in colors)):
+            problem(where, 'must be two colors, top and bottom, like ["#3b1d7a", "#1c0b45"]')
     check_discover(desktop.get("linux_discover"), flatpaks, categories)
     for folder in (ROOT / "services").iterdir():
         if folder.is_dir() and folder.name not in seen:

@@ -20,4 +20,4 @@ Add the Flathub app to `linux` in `desktop.json`, run `python3 scripts/check.py`
 
 If it isn't on Flathub but its developer publishes an AppImage or a `.deb`, add it to `downloads` instead with an icon in `downloads/<id>`, and run `python3 scripts/update.py` first. Try it on a computer running innaticalOS before you open the pull request.
 
-If its icon has a solid background, you can draw it a full tile in `icons/<flatpak>` too, which the README explains.
+Give its icon a background in `backgrounds`, or if the icon has a solid background already, you can draw it a full tile in `icons/<flatpak>`. The README explains both.

@@ -11,8 +11,8 @@ The services and apps listed in innaticalCloud's store. Services run on innatica
   - If every release tag ends in the same word, as in GitLab's `18.6.1-ce.0`, set `"tag_suffix": "-ce"`. Only tags with that ending are read, and a number after it counts as part of the version.
 - Services with no image of their own are built on each server instead. Leave out `image`, set `"build"` to the GitHub repository whose releases are its versions, such as `"pocketbase/pocketbase"`, and give its Compose service a `build` with a `dockerfile_inline` and `{{version}}` as an arg. Releases are stable once they're a week old, and prereleases are beta. The Dockerfile can't use `COPY`, `ADD` or `--mount`, every `FROM` is pinned as `name:version@sha256:digest`, and it should check what it downloads against the release's checksums. Write `$` as `$$`, since Compose reads `$` itself.
 - `services/<id>/<icon>` is its icon, a PNG or WebP of up to 256 KB, square and at least 256 by 256 pixels.
-- `icon_style` says how the icon is drawn. With `"full"`, the default, it's the service's own artwork on a plain tile. With `"glyph"`, it's just the service's symbol and the desktop draws it like the OS's own icons, so it fits in:
-  - No background and no padding. The desktop draws its own tile and puts the glyph over the middle 60% of it, so let the symbol reach the edges.
+- `icon_style` says how the icon is drawn. With `"full"`, the default, it's the service's own artwork, which the desktop puts on a tile like an [app's icon](#icons). With `"glyph"`, it's just the service's symbol and the desktop draws it like the OS's own icons, so it fits in:
+  - No background and no padding. The desktop draws its own tile and puts the glyph over the middle 66% of it. Any empty space around the symbol is trimmed off.
   - Only its transparency is used, never its colors: solid parts get the full tone and see-through parts a softer one, so draw a second tone at about 40% opacity.
   - It's colored with the person's accent color with the default icons, and with `hue`, a color like `#ff7139`, with the colorful ones. The store always shows the colorful one.
 
@@ -130,12 +130,22 @@ The service only runs once an administrator allows it, so the app has to open wi
 
 ### Icons
 
-Flathub's icons come in every shape, so many of them end up as a small logo on a plain tile. `icons/<flatpak>` has our own drawings of the ones that suit a full tile. Set `"art": true` on the app to use them. Both files are needed:
+Flathub's icons come in every shape, and the desktop puts each one on a tile. With the default icons it redraws the app's icon in the person's accent color by itself: an icon with a plain background loses it, and light and dark parts become two tones of the accent. Nothing needs to be drawn for that.
+
+With the vivid icons, and always in the store, the icon keeps its colors and stands on a background. `backgrounds` in `desktop.json` has the background for each app, as two colors, top and bottom:
+
+```json
+"org.mozilla.firefox": ["#3b1d7a", "#1c0b45"]
+```
+
+Pick colors that suit the app and that all of its icon stands out from. Leave an app out if its icon is a square or a circle with a background of its own, like KiCad's, because that background then fills the tile. Apps without either get a tint of their icon's main color.
+
+`icons/<flatpak>` has our own drawings of the icons that suit a full tile. Set `"art": true` on the app to use them. Both files are needed:
 
 - `tile.svg` is the whole icon, drawn to the edges of a 64 by 64 square with the app's own background. The desktop cuts it to its tile shape and adds the shadow, so leave out rounded corners and borders, and keep the symbol within the middle 65% or so. The store always shows this one.
 - `glyph.svg` is only the symbol, with no background or padding, following the same rules as a service's `"glyph"` icon. The desktop draws it in the person's accent color with the default icons, and uses `tile.svg` with the vivid ones.
 
-Only draw an icon when the app's own one already has a background to fill the tile with. Artwork that stands by itself, like Firefox's fox or VLC's cone, stays as Flathub has it. Keep to the app's own colors and shapes. Files are up to 32 KB, with a square `viewBox` and only shapes and gradients.
+Only draw an icon when the app's own one already has a background to fill the tile with. Artwork that stands by itself, like Firefox's fox or VLC's cone, stays as Flathub has it and gets a background instead. Keep to the app's own colors and shapes. Files are up to 32 KB, with a square `viewBox` and only shapes and gradients.
 
 `linux_discover` in `desktop.json` lays out the store's Discover page, using apps from `linux` and `downloads`:
 
